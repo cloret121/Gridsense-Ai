@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Environment & Credentials (NEVER commit secrets)
+.env
+.env.local
+*serviceAccount*.json
+*firebase-adminsdk*.json
+credentials.json
+
+# Logs & OS
+firebase-debug.log
+firestore-debug.log
+.firebase/
+.DS_Store

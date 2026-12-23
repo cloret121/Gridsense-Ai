@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function buildingDoc(buildingId) {
+      return get(/databases/$(database)/documents/buildings/$(buildingId));
+    }
+
+    function canReadBuilding(buildingId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/buildings/$(buildingId))
+        && (
+          buildingDoc(buildingId).data.isDemo == true
+          || buildingDoc(buildingId).data.ownerId == request.auth.uid
+        );
+    }
+
+    function ownsWritableBuilding(buildingId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/buildings/$(buildingId))
+        && buildingDoc(buildingId).data.ownerId == request.auth.uid
+        && buildingDoc(buildingId).data.isDemo == false;
+    }
+
+    // 1. users collection
+    match /users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // 2. buildings collection
+    match /buildings/{buildingId} {
+      allow read: if isSignedIn() && (
+        resource.data.isDemo == true || resource.data.ownerId == request.auth.uid
+      );
+      allow create: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.isDemo == false;
+      allow update, delete: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.isDemo == false;
+    }
+
+    // 3. energy_readings collection
+    match /energy_readings/{readingId} {
+      allow read: if canReadBuilding(resource.data.buildingId);
+      allow create: if ownsWritableBuilding(request.resource.data.buildingId);
+      allow update, delete: if ownsWritableBuilding(resource.data.buildingId);
+    }
+
+    // 4. forecasts collection
+    match /forecasts/{forecastId} {
+      allow read: if canReadBuilding(resource.data.buildingId);
+      allow create: if ownsWritableBuilding(request.resource.data.buildingId);
+      allow update, delete: if ownsWritableBuilding(resource.data.buildingId);
+    }
+
+    // 5. anomalies collection
+    match /anomalies/{anomalyId} {
+      allow read: if canReadBuilding(resource.data.buildingId);
+      allow create: if ownsWritableBuilding(request.resource.data.buildingId);
+      allow update, delete: if ownsWritableBuilding(resource.data.buildingId);
+    }
+
+    // 6. recommendations collection
+    match /recommendations/{recommendationId} {
+      allow read: if canReadBuilding(resource.data.buildingId);
+      allow create: if ownsWritableBuilding(request.resource.data.buildingId);
+      allow update, delete: if ownsWritableBuilding(resource.data.buildingId);
+    }
+
+    // 7. model_metrics collection
+    match /model_metrics/{metricId} {
+      allow read: if canReadBuilding(resource.data.buildingId);
+      allow create: if ownsWritableBuilding(request.resource.data.buildingId);
+      allow update, delete: if ownsWritableBuilding(resource.data.buildingId);
+    }
+  }
+}

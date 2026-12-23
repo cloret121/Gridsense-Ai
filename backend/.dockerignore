@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+*serviceAccount*.json
+*firebase-adminsdk*.json
+.venv/
+tests/
+frontend/

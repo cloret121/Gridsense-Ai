@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GridSense AI - Supervisory SCADA & Energy Intelligence</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS with Forms & Container Plugins -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            // High-precision Industrial SCADA Palette
+            primary: {
+              DEFAULT: "#0D9488", // High-tech Teal
+              hover: "#0F766E",
+              light: "#F0FDFA",
+              border: "#99F6E4",
+              dark: "#14B8A6"
+            },
+            secondary: {
+              DEFAULT: "#0284C7", // Telemetry Cobalt
+              hover: "#0369A1",
+              light: "#F0F9FF",
+              border: "#BAE6FD"
+            },
+            tertiary: {
+              DEFAULT: "#10B981", // Emerald Yield & Renewables
+              hover: "#059669",
+              light: "#ECFDF5",
+              border: "#A7F3D0"
+            },
+            warning: {
+              DEFAULT: "#F59E0B", // Amber Warning
+              hover: "#D97706",
+              light: "#FFFBEB",
+              border: "#FDE68A"
+            },
+            error: {
+              DEFAULT: "#EF4444", // Coral Red Critical
+              hover: "#DC2626",
+              light: "#FEF2F2",
+              border: "#FECACA"
+            },
+            // Surfaces
+            canvas: {
+              light: "#F8FAFC",
+              dark: "#080D1A"
+            },
+            card: {
+              light: "#FFFFFF",
+              dark: "#0F172A"
+            },
+            border: {
+              light: "#E2E8F0",
+              dark: "#1E293B"
+            },
+            shell: {
+              navy: "#0B132B",
+              slate: "#1C2541",
+              active: "#1E293B"
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          boxShadow: {
+            'scada': '0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05)',
+            'scada-hover': '0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05)',
+            'scada-elevated': '0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.08)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* SCADA Font & Material Symbols Settings */
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .material-symbols-outlined.fill {
+      font-variation-settings: 'FILL' 1;
+    }
+    
+    /* Numeric Tabular Alignment for Jitter-free Telemetry */
+    .font-mono, [data-telemetry] {
+      font-feature-settings: "tnum" 1, "zero" 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Technical Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+
+    /* Pulse Beacons */
+    @keyframes beacon-pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(13, 148, 136, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
+    }
+    .beacon-pulse {
+      animation: beacon-pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+    }
+    
+    @keyframes alert-pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .alert-pulse {
+      animation: alert-pulse 1.8s infinite cubic-bezier(0.4, 0, 0.6, 1);
+    }
+
+    /* Spin Animation */
+    @keyframes spin-once {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spinning {
+      animation: spin-once 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Value Flash Animation on Telemetry Update */
+    @keyframes value-flash {
+      0% { background-color: rgba(13, 148, 136, 0.2); }
+      100% { background-color: transparent; }
+    }
+    .telemetry-flash {
+      animation: value-flash 0.9s ease-out;
+    }
+
+    /* Custom range slider thumb styling */
+    input[type=range] {
+      accent-color: #0D9488;
+    }
+    
+    /* Toast slide in/out */
+    @keyframes toast-in {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes toast-out {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(100%); opacity: 0; }
+    }
+    .toast-animate-in {
+      animation: toast-in 0.25s ease-out forwards;
+    }
+    .toast-animate-out {
+      animation: toast-out 0.2s ease-in forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] dark:bg-[#080D1A] text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col md:flex-row relative">
+
+  <!-- ========================================================================= -->
+  <!-- MOBILE TOP BAR (Only visible on small viewports)                           -->
+  <!-- ========================================================================= -->
+  <header class="md:hidden w-full h-14 bg-[#0B132B] text-white px-4 flex items-center justify-between border-b border-slate-700/60 sticky top-0 z-50">
+    <div class="flex items-center gap-2.5">
+      <button onclick="toggleMobileNav()" class="p-1.5 text-slate-300 hover:text-white rounded-lg focus:outline-none">
+        <span class="material-symbols-outlined text-[24px]">menu</span>
+      </button>
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded bg-teal-600/30 text-teal-400 flex items-center justify-center border border-teal-500/40">
+          <span class="material-symbols-outlined fill text-[18px]">bolt</span>
+        </div>
+        <span class="font-bold text-sm tracking-tight">GridSense AI</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleTheme()" class="p-1.5 text-slate-300 hover:text-white" title="Toggle Theme">
+        <span class="material-symbols-outlined text-[20px]" id="mobile-theme-icon">dark_mode</span>
+      </button>
+      <button onclick="toggleNotifications()" class="relative p-1.5 text-slate-300 hover:text-white">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <span class="notification-badge absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Nav Backdrop -->
+  <div id="mobile-nav-backdrop" onclick="toggleMobileNav()" class="fixed inset-0 bg-slate-900/60 z-40 hidden md:hidden transition-opacity"></div>
+
+  <!-- ========================================================================= -->
+  <!-- SIDE NAVIGATION (Desktop & Mobile Drawer)                                 -->
+  <!-- ========================================================================= -->
+  <aside id="app-sidebar" class="fixed top-0 bottom-0 left-0 w-64 z-50 flex flex-col p-4 bg-[#0B132B] text-slate-200 border-r border-slate-800 shadow-xl justify-between select-none transition-transform duration-200 -translate-x-full md:translate-x-0">
+    <!-- Header / Brand Section -->
+    <div class="flex flex-col gap-3.5">
+      <!-- Brand Logo & Live Status -->
+      <div class="flex items-center justify-between px-2 py-1">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-teal-500/20 border border-teal-500/40 flex items-center justify-center text-teal-400 shadow-inner">
+            <span class="material-symbols-outlined fill text-[22px]">bolt</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-base font-bold text-white tracking-tight leading-tight">GridSense AI</span>
+            <span class="text-[11px] font-mono text-teal-400/90 font-medium">v2.4.8 &bull; SCADA Core</span>
+          </div>
+        </div>
+        <button onclick="toggleMobileNav()" class="md:hidden text-slate-400 hover:text-white p-1">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <!-- Quick Action CTA: Run Optimization -->
+      <button onclick="switchView('predictive-optimization')" class="w-full flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-500 text-white py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-150 shadow-sm active:scale-[0.98]">
+        <span class="material-symbols-outlined text-[16px]">tune</span>
+        <span>Run Optimization Engine</span>
+      </button>
+
+      <!-- Navigation Links -->
+      <nav class="flex flex-col gap-1 mt-1 overflow-y-auto max-h-[calc(100vh-280px)] pr-1">
+        <div class="px-2 pt-1 pb-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold">Operations</div>
+        
+        <!-- Overview -->
+        <a href="#overview" data-view="overview" onclick="handleNavClick(event, 'overview')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg bg-teal-600 text-white font-medium text-xs transition-all duration-150">
+          <span class="material-symbols-outlined fill text-[18px]">dashboard</span>
+          <span>Overview</span>
+        </a>
+
+        <!-- Digital Twin -->
+        <a href="#digital-twin" data-view="digital-twin" onclick="handleNavClick(event, 'digital-twin')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white text-xs transition-colors duration-150">
+          <span class="material-symbols-outlined text-[18px]">dataset</span>
+          <span>Digital Twin</span>
+        </a>
+
+        <!-- Energy Data & Sub-Meters -->
+        <a href="#energy-data" data-view="energy-data" onclick="handleNavClick(event, 'energy-data')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white text-xs transition-colors duration-150">
+          <span class="material-symbols-outlined text-[18px]">bolt</span>
+          <span>Energy Data &amp; Meters</span>
+        </a>
+
+        <div class="px-2 pt-3 pb-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold">Intelligence &amp; MPC</div>
+
+        <!-- Demand Forecast -->
+        <a href="#demand-forecast" data-view="demand-forecast" onclick="handleNavClick(event, 'demand-forecast')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white text-xs transition-colors duration-150">
+          <span class="material-symbols-outlined text-[18px]">trending_up</span>
+          <span>Demand Forecast</span>
+        </a>
+
+        <!-- Anomaly Detection -->
+        <a href="#anomaly-detection" data-view="anomaly-detection" onclick="handleNavClick(event, 'anomaly-detection')" class="nav-item flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white text-xs transition-colors duration-150">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[18px]">warning</span>
+            <span>Anomaly Lab</span>
+          </div>
+          <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+        </a>
+
+        <!-- Predictive Optimization -->
+        <a href="#predictive-optimization" data-view="predictive-optimization" onclick="handleNavClick(event, 'predictive-optimization')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white text-xs transition-colors duration-150">
+          <span class="material-symbols-outlined text-[18px]">tune</span>
+          <span>Predictive MPC</span>
+        </a>
+
+        <!-- Model Evaluation -->
+        <a href="#model-evaluation" data-view="model-evaluation" onclick="handleNavClick(event, 'model-evaluation')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white text-xs transition-colors duration-150">
+          <span class="material-symbols-outlined text-[18px]">analytics</span>
+          <span>Model Benchmarks</span>
+        </a>
+
+        <div class="px-2 pt-3 pb-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold">Administration</div>
+
+        <!-- Settings -->
+        <a href="#settings" data-view="settings" onclick="handleNavClick(event, 'settings')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white text-xs transition-colors duration-150">
+          <span class="material-symbols-outlined text-[18px]">settings</span>
+          <span>Gateway &amp; Settings</span>
+        </a>
+
+        <!-- Security / Sign In -->
+        <a href="#sign-in" data-view="sign-in" onclick="handleNavClick(event, 'sign-in')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white text-xs transition-colors duration-150">
+          <span class="material-symbols-outlined text-[18px]">lock</span>
+          <span>Operator Sign In</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Status Panel & Telemetry Stream Health -->
+    <div class="flex flex-col gap-2.5 pt-3 border-t border-slate-800">
+      <!-- Live Feeder Telemetry Box -->
+      <div class="bg-black/30 rounded-lg p-2.5 border border-slate-800/80 text-xs flex flex-col gap-1.5 font-mono">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 text-[11px] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-teal-400 beacon-pulse"></span>
+            <span>BACnet Feed: Active</span>
+          </span>
+          <span class="text-[10px] text-teal-400 font-bold" id="sidebar-freq-display">60.01 Hz</span>
+        </div>
+        <div class="text-[11px] text-slate-200 truncate" id="sidebar-feeder-name">
+          Feeder: SYNTH-CAMPUS-15M
+        </div>
+        <div class="text-[10px] text-slate-400 flex justify-between">
+          <span>ISO-NE Synchronized</span>
+          <span class="text-teal-400" id="live-stream-status">0 dropped</span>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons: Docs & Terminal -->
+      <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+        <button onclick="showToast('Documentation', 'GridSense AI SCADA Manual v2.4.8 loaded.', 'info')" class="hover:text-white flex items-center gap-1 transition-colors">
+          <span class="material-symbols-outlined text-[15px]">menu_book</span>
+          <span>Docs</span>
+        </button>
+        <button onclick="showToast('SCADA Console', 'Connected to BACnet/IP JACE Gateway @ 192.168.40.12', 'info')" class="hover:text-white flex items-center gap-1 transition-colors">
+          <span class="material-symbols-outlined text-[15px]">terminal</span>
+          <span>Terminal</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN APP CANVAS (Offset by sidebar 256px on md+ viewports)                -->
+  <!-- ========================================================================= -->
+  <div class="flex-1 md:ml-64 flex flex-col min-h-screen min-w-0 bg-[#F8FAFC] dark:bg-[#080D1A] transition-colors duration-150">
+    
+    <!-- TOP APP HEADER -->
+    <header class="w-full h-16 px-4 md:px-6 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
+      
+      <!-- Left side: Facility Selector & Telemetry Mode Pill -->
+      <div class="flex items-center gap-3 shrink min-w-0">
+        <!-- Facility Dropdown Selector -->
+        <div class="relative">
+          <button onclick="toggleFacilityDropdown()" id="facility-selector-btn" class="flex items-center gap-2 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 transition-colors cursor-pointer text-xs font-semibold text-slate-800 dark:text-slate-100 max-w-[260px] md:max-w-none truncate">
+            <span class="material-symbols-outlined text-teal-600 dark:text-teal-400 text-[18px] shrink-0">corporate_fare</span>
+            <span id="active-facility-label" class="truncate">Engineering Block IV - Science Campus</span>
+            <span class="material-symbols-outlined text-slate-400 text-[16px] shrink-0">expand_more</span>
+          </button>
+          
+          <!-- Dropdown Menu -->
+          <div id="facility-dropdown-menu" class="hidden absolute top-full left-0 mt-1.5 w-72 bg-white dark:bg-[#0F172A] rounded-xl border border-slate-200 dark:border-slate-700 shadow-xl py-1 z-50">
+            <div class="px-3 py-1.5 text-[10px] font-mono uppercase text-slate-400 font-bold border-b border-slate-100 dark:border-slate-800">Select Operational Facility</div>
+            <button onclick="switchFacility('Engineering Block IV - Science Campus', 'SYNTH-CAMPUS-15M', 418.6, 450.0)" class="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between text-slate-800 dark:text-slate-100">
+              <div>
+                <div class="font-medium">Engineering Block IV</div>
+                <div class="text-[10px] text-slate-400 font-mono">Main Campus &bull; 418.6 kW</div>
+              </div>
+              <span class="material-symbols-outlined text-teal-600 text-[18px]">check</span>
+            </button>
+            <button onclick="switchFacility('West Campus Central Plant & Substation', 'WEST-PLANT-01', 342.1, 380.0)" class="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between text-slate-800 dark:text-slate-100">
+              <div>
+                <div class="font-medium">West Campus Central Plant</div>
+                <div class="text-[10px] text-slate-400 font-mono">Chiller Substation &bull; 342.1 kW</div>
+              </div>
+            </button>
+            <button onclick="switchFacility('Photonics Cleanroom & GPU Pod Research', 'CLEANROOM-SUB', 215.8, 250.0)" class="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between text-slate-800 dark:text-slate-100">
+              <div>
+                <div class="font-medium">Photonics &amp; GPU Pods</div>
+                <div class="text-[10px] text-slate-400 font-mono">High Density &bull; 215.8 kW</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-0.5 shrink-0 hidden sm:block"></div>
+
+        <!-- Telemetry Simulation / Live Mode Pill -->
+        <button onclick="toggleTelemetryStreamMode()" id="stream-mode-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-[11px] font-mono shrink-0 hover:opacity-90 transition-opacity" title="Click to toggle between Live Ticker & Paused State">
+          <span class="w-1.5 h-1.5 rounded-full bg-teal-600 dark:bg-teal-400 beacon-pulse" id="stream-pulse-dot"></span>
+          <span id="stream-mode-text">Live 15-Min Telemetry</span>
+        </button>
+
+        <!-- Sync Status -->
+        <div class="hidden lg:flex items-center gap-1 text-[11px] font-mono text-slate-400 shrink-0">
+          <span class="material-symbols-outlined text-[13px]">sync</span>
+          <span id="last-sync-label">Synced just now</span>
+        </div>
+      </div>
+
+      <!-- Right side: Quick Global Actions & User Profile -->
+      <div class="flex items-center gap-2 shrink-0 ml-auto">
+        <!-- Export Telemetry Action -->
+        <button onclick="openExportModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors shadow-xs shrink-0">
+          <span class="material-symbols-outlined text-[16px] text-slate-500">file_download</span>
+          <span class="hidden sm:inline">Export CSV</span>
+        </button>
+
+        <!-- Dispatch Setpoints Action -->
+        <button onclick="openDispatchModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition-colors shadow-sm shrink-0">
+          <span class="material-symbols-outlined text-[16px]">bolt</span>
+          <span class="hidden sm:inline">Dispatch Setpoints</span>
+          <span class="sm:hidden">Dispatch</span>
+        </button>
+
+        <div class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-0.5 shrink-0 hidden sm:block"></div>
+
+        <!-- Theme Toggle Button -->
+        <button onclick="toggleTheme()" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0" title="Toggle Light/Dark Theme">
+          <span class="material-symbols-outlined text-[19px]" id="theme-toggle-icon">dark_mode</span>
+        </button>
+
+        <!-- Notification Bell Dropdown -->
+        <div class="relative">
+          <button onclick="toggleNotifications()" class="relative p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0" title="Notifications">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span id="notification-counter" class="absolute top-1.5 right-1.5 w-4 h-4 bg-red-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center font-mono">3</span>
+          </button>
+
+          <!-- Notification Panel -->
+          <div id="notifications-menu" class="hidden absolute right-0 mt-1.5 w-80 md:w-96 bg-white dark:bg-[#0F172A] rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xl py-2 z-50">
+            <div class="px-4 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-200">SCADA Operational Alerts</span>
+              <button onclick="clearNotifications()" class="text-[11px] font-mono text-teal-600 dark:text-teal-400 hover:underline">Mark all read</button>
+            </div>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800 max-h-80 overflow-y-auto">
+              <!-- Alert 1 -->
+              <div class="p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer flex gap-2.5" onclick="switchView('overview'); toggleNotifications();">
+                <span class="material-symbols-outlined text-red-500 text-[18px] shrink-0 mt-0.5">crisis_alert</span>
+                <div class="flex-1">
+                  <div class="flex items-center justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
+                    <span>Ratchet Limit Threat</span>
+                    <span class="text-[10px] font-mono text-slate-400">14:45 EST</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Forecast predicts 462.4 kW peak vs 450 kW contractual cap.</p>
+                </div>
+              </div>
+              <!-- Alert 2 -->
+              <div class="p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer flex gap-2.5" onclick="switchView('anomaly-detection'); toggleNotifications();">
+                <span class="material-symbols-outlined text-amber-500 text-[18px] shrink-0 mt-0.5">warning</span>
+                <div class="flex-1">
+                  <div class="flex items-center justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
+                    <span>AHU-4 Actuator Seized</span>
+                    <span class="text-[10px] font-mono text-slate-400">12:30 EST</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Class-100 Cleanroom bypass damper locked at 82%.</p>
+                </div>
+              </div>
+              <!-- Alert 3 -->
+              <div class="p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer flex gap-2.5" onclick="switchView('predictive-optimization'); toggleNotifications();">
+                <span class="material-symbols-outlined text-teal-500 text-[18px] shrink-0 mt-0.5">check_circle</span>
+                <div class="flex-1">
+                  <div class="flex items-center justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
+                    <span>BESS Ready for Peak Injection</span>
+                    <span class="text-[10px] font-mono text-slate-400">11:15 EST</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Storage state of charge 84.2% &bull; 35 kW armed.</p>
+                </div>
+              </div>
+            </div>
+            <div class="px-4 py-2 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 text-center">
+              <button onclick="switchView('anomaly-detection'); toggleNotifications();" class="text-xs text-teal-600 dark:text-teal-400 font-semibold hover:underline">Open Anomaly Detection Lab &rarr;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Refresh Action -->
+        <button onclick="triggerManualRefresh()" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0" title="Refresh Live Telemetry">
+          <span class="material-symbols-outlined text-[20px]" id="refresh-icon">refresh</span>
+        </button>
+
+        <!-- User Profile Dropdown -->
+        <div class="relative pl-1 shrink-0">
+          <button onclick="toggleProfileMenu()" class="flex items-center gap-2 focus:outline-none">
+            <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-mono font-bold text-xs tracking-wider shadow-xs">
+              EE
+            </div>
+          </button>
+          
+          <div id="profile-menu" class="hidden absolute right-0 mt-1.5 w-64 bg-white dark:bg-[#0F172A] rounded-xl border border-slate-200 dark:border-slate-700 shadow-xl py-2 z-50">
+            <div class="px-4 py-2 border-b border-slate-100 dark:border-slate-800">
+              <div class="font-bold text-xs text-slate-800 dark:text-slate-100">Eric Ellis</div>
+              <div class="text-[11px] text-slate-400 font-mono">eric.ellis@campus.energy.edu</div>
+              <div class="mt-1 inline-block px-2 py-0.5 rounded text-[10px] font-mono bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 font-medium">Level 4 Dispatch Engineer</div>
+            </div>
+            <div class="py-1">
+              <a href="#settings" onclick="switchView('settings'); toggleProfileMenu();" class="block px-4 py-1.5 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Fieldbus Gateway Settings</a>
+              <a href="#sign-in" onclick="switchView('security-2fa'); toggleProfileMenu();" class="block px-4 py-1.5 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">2FA Security Token Status</a>
+            </div>
+            <div class="pt-1 border-t border-slate-100 dark:border-slate-800">
+              <button onclick="switchView('sign-in'); toggleProfileMenu(); showToast('Session Locked', 'SCADA console session locked.', 'warning');" class="w-full text-left px-4 py-1.5 text-xs text-red-600 dark:text-red-400 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between">
+                <span>Lock Console / Sign Out</span>
+                <span class="material-symbols-outlined text-[16px]">logout</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- ========================================================================= -->
+    <!-- DYNAMIC MODULE VIEW HEADER & TIME-RANGE FILTER                            -->
+    <!-- ========================================================================= -->
+    <div class="px-4 md:px-6 pt-5 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/40 dark:bg-[#0B132B]/20 backdrop-blur-xs">
+      <div>
+        <h1 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-teal-600 dark:text-teal-400 text-[26px]" id="current-view-icon">dashboard</span>
+          <span id="current-view-title">Operational Overview</span>
+        </h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5" id="current-view-breadcrumb">
+          Overview &bull; ISO-NE Calibrated Telemetry
+        </p>
+      </div>
+
+      <!-- Timeframe Resolution Selector -->
+      <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-lg border border-slate-200 dark:border-slate-700 select-none self-start sm:self-auto font-mono text-xs">
+        <button onclick="setTimeRange('15M')" class="time-range-btn px-2.5 py-1 rounded font-medium transition-all bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs" data-range="15M">15m</button>
+        <button onclick="setTimeRange('1H')" class="time-range-btn px-2.5 py-1 rounded font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-range="1H">1h</button>
+        <button onclick="setTimeRange('24H')" class="time-range-btn px-2.5 py-1 rounded font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-range="24H">24h</button>
+        <button onclick="setTimeRange('7D')" class="time-range-btn px-2.5 py-1 rounded font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-range="7D">7d</button>
+        <button onclick="setTimeRange('30D')" class="time-range-btn px-2.5 py-1 rounded font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-range="30D">30d</button>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MAIN CONTENT VIEW PANELS                                                  -->
+    <!-- ========================================================================= -->
+    <main class="flex-1 p-4 md:p-6 space-y-6">
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 1: OPERATIONAL OVERVIEW                                          -->
+      <!-- ===================================================================== -->
+      <div class="view-panel flex flex-col gap-6" id="view-overview">
+        
+        <!-- Peak Violation Warning Banner -->
+        <div id="ratchet-warning-banner" class="bg-red-50 dark:bg-red-950/40 text-red-900 dark:text-red-200 p-4 rounded-xl border border-red-200 dark:border-red-900/60 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all">
+          <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]">crisis_alert</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-sm tracking-tight text-red-950 dark:text-red-100">CONTRACT RATIO LIMIT AT RISK</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-red-600 text-white font-bold">14:45 EST (+38m)</span>
+                <span class="text-xs text-red-700 dark:text-red-300 font-mono">Breach Prob: 89.4%</span>
+              </div>
+              <p class="text-xs text-red-800 dark:text-red-300/90 mt-1 leading-relaxed">
+                TFT model forecast trajectory predicts net peak of <strong class="font-mono font-bold text-red-900 dark:text-white">462.4 kW</strong> exceeding contractual ratchet cap (<strong class="font-mono">450.0 kW</strong>). 
+                Estimated penalty exposure: <strong class="font-mono font-bold">$2,840/mo demand ratchet fee</strong>.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 w-full md:w-auto shrink-0">
+            <button onclick="switchView('demand-forecast')" class="flex-1 md:flex-none px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-sm transition-all flex items-center justify-center gap-1.5 active:scale-95">
+              <span class="material-symbols-outlined text-[16px]">bolt</span>
+              <span>Engage Peak Shaving</span>
+            </button>
+            <button onclick="dismissBanner('ratchet-warning-banner')" class="p-2 rounded-lg text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors" title="Dismiss Alert">
+              <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Core Telemetry Metric Bento Quad -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          
+          <!-- Card 1: Real-Time Demand -->
+          <div class="bg-white dark:bg-[#0F172A] p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada hover:shadow-scada-hover transition-all">
+            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400">
+              <span class="text-xs uppercase font-mono font-semibold tracking-wider">Real-Time Net Demand</span>
+              <span class="material-symbols-outlined text-teal-600 dark:text-teal-400">speed</span>
+            </div>
+            <div class="my-3 flex items-baseline gap-2">
+              <span id="kpi-demand-val" class="text-3xl font-bold font-mono text-slate-900 dark:text-white tracking-tight" data-telemetry>418.6</span>
+              <span class="text-xs font-mono text-slate-400 font-semibold">kW</span>
+            </div>
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="flex items-center gap-1 text-red-600 dark:text-red-400 font-semibold">
+                <span class="material-symbols-outlined text-[15px]">arrow_upward</span>
+                <span>+14.2 kW vs base</span>
+              </span>
+              <span class="text-slate-500 dark:text-slate-400">PF: 0.96</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Cumulative Energy Today -->
+          <div class="bg-white dark:bg-[#0F172A] p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada hover:shadow-scada-hover transition-all">
+            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400">
+              <span class="text-xs uppercase font-mono font-semibold tracking-wider">Daily Consumption</span>
+              <span class="material-symbols-outlined text-sky-600 dark:text-sky-400">electric_meter</span>
+            </div>
+            <div class="my-3 flex items-baseline gap-2">
+              <span id="kpi-consumption-val" class="text-3xl font-bold font-mono text-slate-900 dark:text-white tracking-tight" data-telemetry>5,142.8</span>
+              <span class="text-xs font-mono text-slate-400 font-semibold">kWh</span>
+            </div>
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
+                <span class="material-symbols-outlined text-[15px]">trending_down</span>
+                <span>-8.4% vs 7d avg</span>
+              </span>
+              <span class="text-slate-500 dark:text-slate-400">$0.184/kWh</span>
+            </div>
+          </div>
+
+          <!-- Card 3: PV Array + Storage -->
+          <div class="bg-white dark:bg-[#0F172A] p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada hover:shadow-scada-hover transition-all">
+            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400">
+              <span class="text-xs uppercase font-mono font-semibold tracking-wider">PV Array + BESS</span>
+              <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400">solar_power</span>
+            </div>
+            <div class="my-3 flex items-baseline gap-2">
+              <span id="kpi-generation-val" class="text-3xl font-bold font-mono text-emerald-600 dark:text-emerald-400 tracking-tight" data-telemetry>88.4</span>
+              <span class="text-xs font-mono text-slate-400 font-semibold">kW Gen</span>
+            </div>
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
+                <span class="material-symbols-outlined text-[15px]">battery_charging_full</span>
+                <span>BESS 84% SoC</span>
+              </span>
+              <span class="text-slate-500 dark:text-slate-400">21.1% Offset</span>
+            </div>
+          </div>
+
+          <!-- Card 4: MPC Optimization Yield -->
+          <div class="bg-white dark:bg-[#0F172A] p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada hover:shadow-scada-hover transition-all">
+            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400">
+              <span class="text-xs uppercase font-mono font-semibold tracking-wider">Optimization Yield</span>
+              <span class="material-symbols-outlined text-teal-600 dark:text-teal-400">savings</span>
+            </div>
+            <div class="my-3 flex items-baseline gap-2">
+              <span id="kpi-savings-val" class="text-3xl font-bold font-mono text-teal-600 dark:text-teal-400 tracking-tight" data-telemetry>$342.10</span>
+              <span class="text-xs font-mono text-slate-400 font-semibold">today</span>
+            </div>
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="flex items-center gap-1 text-teal-600 dark:text-teal-400 font-semibold">
+                <span class="material-symbols-outlined text-[15px]">check_circle</span>
+                <span>$1,840/wk on track</span>
+              </span>
+              <span class="text-slate-500 dark:text-slate-400">4 Setpoints Pending</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 24-Hour Net Load Profile & Predictive Peak Chart -->
+        <div class="bg-white dark:bg-[#0F172A] p-5 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800/80">
+            <div>
+              <h3 class="text-sm md:text-base font-bold text-slate-900 dark:text-white">24-Hour Net Load Profile &amp; Predictive Peak Trajectory</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">Sensor resolution: 15-min ISO-NE calibrated sub-telemetry vs 450 kW ratchet limit</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-mono flex-wrap">
+              <span class="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                <span class="w-3 h-0.5 bg-teal-600"></span> Measured
+              </span>
+              <span class="flex items-center gap-1.5 text-sky-600 dark:text-sky-400">
+                <span class="w-3 h-0.5 bg-sky-600 stroke-dasharray"></span> Forecast P50
+              </span>
+              <span class="flex items-center gap-1.5 text-red-600 dark:text-red-400 font-bold">
+                <span class="w-3 h-0.5 bg-red-600"></span> Ratchet Cap (450 kW)
+              </span>
+            </div>
+          </div>
+
+          <!-- Interactive High-Precision SVG Chart -->
+          <div class="w-full h-72 md:h-80 relative mt-4">
+            <svg id="overview-chart-svg" class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 1000 300">
+              <defs>
+                <linearGradient id="loadAreaGradient" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#0D9488" stop-opacity="0.30"></stop>
+                  <stop offset="100%" stop-color="#0D9488" stop-opacity="0.0"></stop>
+                </linearGradient>
+                <linearGradient id="forecastAreaGradient" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#0284C7" stop-opacity="0.25"></stop>
+                  <stop offset="100%" stop-color="#0284C7" stop-opacity="0.0"></stop>
+                </linearGradient>
+              </defs>
+
+              <!-- Grid Horizontal Lines -->
+              <line opacity="0.3" stroke="#94A3B8" stroke-dasharray="4,4" stroke-width="0.75" x1="50" x2="980" y1="40" y2="40"></line>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="12" y="44">500 kW</text>
+
+              <!-- Contractual Ratchet Limit Threshold Line (450 kW) -->
+              <line stroke="#EF4444" stroke-dasharray="6,3" stroke-width="1.75" x1="50" x2="980" y1="80" y2="80"></line>
+              <text fill="#EF4444" font-family="JetBrains Mono" font-size="10" font-weight="bold" x="12" y="84">450 kW</text>
+
+              <line opacity="0.3" stroke="#94A3B8" stroke-dasharray="4,4" stroke-width="0.75" x1="50" x2="980" y1="130" y2="130"></line>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="12" y="134">400 kW</text>
+
+              <line opacity="0.3" stroke="#94A3B8" stroke-dasharray="4,4" stroke-width="0.75" x1="50" x2="980" y1="180" y2="180"></line>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="12" y="184">300 kW</text>
+
+              <line opacity="0.3" stroke="#94A3B8" stroke-dasharray="4,4" stroke-width="0.75" x1="50" x2="980" y1="230" y2="230"></line>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="12" y="234">200 kW</text>
+
+              <!-- Ground Baseline -->
+              <line stroke="#64748B" stroke-width="1" x1="50" x2="980" y1="260" y2="260"></line>
+
+              <!-- Time Markers (X Axis) -->
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="50" y="280">00:00</text>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="190" y="280">04:00</text>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="330" y="280">08:00</text>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="480" y="280">12:00</text>
+              <text fill="#0D9488" font-family="JetBrains Mono" font-size="10" font-weight="bold" x="610" y="280">NOW (14:00)</text>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="750" y="280">18:00</text>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="930" y="280">23:45</text>
+
+              <!-- Shaded Historical Measured Curve (00:00 to 14:00) -->
+              <path d="M 50,260 L 50,210 Q 120,215 180,200 T 320,170 T 450,115 T 550,102 L 610,100 L 610,260 Z" fill="url(#loadAreaGradient)"></path>
+
+              <!-- Shaded Predictive Future Curve (14:00 to 24:00) -->
+              <path d="M 610,260 L 610,100 Q 650,72 700,68 T 780,110 T 880,170 L 980,220 L 980,260 Z" fill="url(#forecastAreaGradient)"></path>
+
+              <!-- Measured Load Polyline -->
+              <path d="M 50,210 Q 120,215 180,200 T 320,170 T 450,115 T 550,102 L 610,100" fill="none" stroke="#0D9488" stroke-width="2.5"></path>
+
+              <!-- Forecast Trajectory (Exceeding Ratchet @ 700x / 68y) -->
+              <path id="overview-forecast-line" d="M 610,100 Q 650,72 700,68 T 780,110 T 880,170 L 980,220" fill="none" stroke="#0284C7" stroke-dasharray="5,3" stroke-width="2.5"></path>
+
+              <!-- Vertical Current Time Pointer Line -->
+              <line stroke="#0D9488" stroke-dasharray="3,3" stroke-width="1.5" x1="610" x2="610" y1="30" y2="260"></line>
+
+              <!-- Real-time measured dot -->
+              <circle cx="610" cy="100" fill="#0D9488" r="5"></circle>
+              <circle cx="610" cy="100" fill="none" opacity="0.6" r="9" stroke="#0D9488" stroke-width="1.5"></circle>
+
+              <!-- Projected Breach Callout Pin -->
+              <circle cx="700" cy="68" fill="#EF4444" r="5"></circle>
+              <line stroke="#EF4444" stroke-width="1" x1="700" x2="700" y1="68" y2="28"></line>
+              <rect fill="#FEE2E2" stroke="#FCA5A5" stroke-width="0.75" height="22" rx="4" width="136" x="632" y="10"></rect>
+              <text fill="#991B1B" font-family="JetBrains Mono" font-size="10" font-weight="bold" x="640" y="25">Peak: 462.4 kW @ 14:45</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Dual Operational Split: Subsystem Power Mix & Live Event Stream -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Energy Decomposition Breakdown -->
+          <div class="lg:col-span-6 bg-white dark:bg-[#0F172A] p-5 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Subsystem Power Mix</h3>
+                <span class="text-xs font-mono text-slate-400">Total: 418.6 kW</span>
+              </div>
+              <div class="flex flex-col gap-3.5 my-4">
+                <!-- HVAC Chillers & Hydronics -->
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> HVAC Chillers &amp; Hydronics
+                    </span>
+                    <span class="font-mono text-slate-900 dark:text-slate-100 font-semibold">198.2 kW <span class="text-slate-400 font-normal">(47.3%)</span></span>
+                  </div>
+                  <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                    <div class="bg-sky-600 h-full rounded-full transition-all duration-500" style="width: 47.3%"></div>
+                  </div>
+                </div>
+
+                <!-- Cleanroom Pressurization -->
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span> Cleanroom Pressurization
+                    </span>
+                    <span class="font-mono text-slate-900 dark:text-slate-100 font-semibold">114.5 kW <span class="text-slate-400 font-normal">(27.4%)</span></span>
+                  </div>
+                  <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                    <div class="bg-teal-600 h-full rounded-full transition-all duration-500" style="width: 27.4%"></div>
+                  </div>
+                </div>
+
+                <!-- GPU Compute & Server Floor -->
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> GPU Compute &amp; Server Floor
+                    </span>
+                    <span class="font-mono text-slate-900 dark:text-slate-100 font-semibold">72.3 kW <span class="text-slate-400 font-normal">(17.3%)</span></span>
+                  </div>
+                  <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                    <div class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: 17.3%"></div>
+                  </div>
+                </div>
+
+                <!-- Plug Load & LED Lighting -->
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> Plug Load &amp; LED Lighting
+                    </span>
+                    <span class="font-mono text-slate-900 dark:text-slate-100 font-semibold">33.6 kW <span class="text-slate-400 font-normal">(8.0%)</span></span>
+                  </div>
+                  <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                    <div class="bg-slate-500 h-full rounded-full transition-all duration-500" style="width: 8.0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+              <span>Main Switchgear Feeder: M-01 (480V 3Φ)</span>
+              <button onclick="switchView('energy-data')" class="text-teal-600 dark:text-teal-400 hover:underline flex items-center gap-1 font-semibold">
+                <span>Inspect Sub-Meters</span>
+                <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Actionable Live Event Stream -->
+          <div class="lg:col-span-6 bg-white dark:bg-[#0F172A] p-5 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Live Event Stream &amp; Automated Setpoints</h3>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono font-medium">BMS Active</span>
+              </div>
+              <div class="flex flex-col gap-2.5 my-3">
+                <!-- Event 1 -->
+                <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 flex items-start gap-3">
+                  <span class="material-symbols-outlined text-sky-600 text-[20px] mt-0.5">ac_unit</span>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-slate-900 dark:text-white">Chilled Water Reset Scheduled</span>
+                      <span class="text-[11px] font-mono text-slate-400">14:15 EST</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 truncate mt-0.5">Supply temp: 44.0°F &rarr; 46.5°F (+2.5°F pre-cooling relief)</p>
+                  </div>
+                </div>
+
+                <!-- Event 2 -->
+                <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 flex items-start gap-3">
+                  <span class="material-symbols-outlined text-emerald-600 text-[20px] mt-0.5">battery_horiz_075</span>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-slate-900 dark:text-white">BESS Peak Injection Armed (35 kW)</span>
+                      <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">Standby Ready</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 truncate mt-0.5">Inverter synced at 480V 60.01Hz. Auto peak curtailment armed.</p>
+                  </div>
+                </div>
+
+                <!-- Event 3 -->
+                <div class="p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-100 dark:border-red-900/40 flex items-start gap-3">
+                  <span class="material-symbols-outlined text-red-500 text-[20px] mt-0.5">error_outline</span>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-red-900 dark:text-red-200">Cleanroom AHU-4 Bypass Seized</span>
+                      <span class="text-[11px] font-mono text-red-600 dark:text-red-400 font-bold">Action Required</span>
+                    </div>
+                    <p class="text-xs text-red-700 dark:text-red-300 truncate mt-0.5">VAV actuator locked at 82% over continuous 90m.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
+              <button onclick="switchView('anomaly-detection')" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+                View Anomaly
+              </button>
+              <button onclick="switchView('predictive-optimization')" class="px-3.5 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-[16px]">tune</span>
+                <span>Open MPC Optimizer</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 2: DIGITAL TWIN MODEL INSPECTOR                                  -->
+      <!-- ===================================================================== -->
+      <div class="view-panel flex flex-col gap-6 hidden" id="view-digital-twin">
+        <div class="bg-white dark:bg-[#0F172A] p-5 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada">
+          
+          <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 gap-4 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <span class="text-xs font-mono uppercase text-sky-600 dark:text-sky-400 font-bold">Spatial Energy Topology</span>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Engineering Block IV Digital Twin</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Floor-by-floor thermal &amp; electrical zoning with BACnet/IP live telemetry</p>
+            </div>
+            
+            <!-- Zone Layer Filters -->
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg text-xs font-mono select-none">
+              <button onclick="setTwinFilter('all', this)" class="twin-filter-btn px-3 py-1 bg-white dark:bg-slate-700 rounded shadow-xs text-teal-700 dark:text-teal-300 font-bold">All Zones</button>
+              <button onclick="setTwinFilter('thermal', this)" class="twin-filter-btn px-3 py-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Thermal</button>
+              <button onclick="setTwinFilter('electrical', this)" class="twin-filter-btn px-3 py-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Electrical</button>
+              <button onclick="setTwinFilter('airflow', this)" class="twin-filter-btn px-3 py-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Airflow CFM</button>
+            </div>
+          </div>
+
+          <!-- 4-Level Architectural Isometric Floor Cards + Roof PV -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+            
+            <!-- Floor 4: Cleanroom & Research Photonics -->
+            <div id="floor-card-4" onclick="inspectFloor(4)" class="floor-card bg-slate-50 dark:bg-slate-800/80 p-5 rounded-xl border-2 border-red-500/80 dark:border-red-500/80 flex flex-col justify-between cursor-pointer hover:shadow-md transition-all relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 font-bold">FAULT DETECTED</span>
+                <span class="text-xs font-mono text-slate-400">ZONE 04</span>
+              </div>
+              <div class="my-4">
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white">Level 4: Class-100 Cleanroom</h4>
+                <div class="flex items-baseline gap-1 mt-1">
+                  <span class="text-2xl font-bold font-mono text-slate-900 dark:text-white">128.4</span>
+                  <span class="text-xs font-mono text-slate-400">kW</span>
+                </div>
+              </div>
+              <div class="space-y-1.5 text-xs font-mono text-slate-600 dark:text-slate-300">
+                <div class="flex justify-between"><span>AHU-4 Load:</span><span class="text-red-600 dark:text-red-400 font-bold">82 kW (! bypass)</span></div>
+                <div class="flex justify-between"><span>Static Press:</span><span>+48.2 Pa</span></div>
+                <div class="flex justify-between"><span>Temp:</span><span>68.2°F (±0.4)</span></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-xs font-mono text-teal-600 dark:text-teal-400 font-semibold">
+                <span>Inspect Actuators</span>
+                <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+              </div>
+            </div>
+
+            <!-- Floor 3: GPU Cluster & Computational Biology -->
+            <div id="floor-card-3" onclick="inspectFloor(3)" class="floor-card bg-slate-50 dark:bg-slate-800/80 p-5 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col justify-between cursor-pointer hover:shadow-md transition-all relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">NOMINAL</span>
+                <span class="text-xs font-mono text-slate-400">ZONE 03</span>
+              </div>
+              <div class="my-4">
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white">Level 3: HPC &amp; GPU Pod</h4>
+                <div class="flex items-baseline gap-1 mt-1">
+                  <span class="text-2xl font-bold font-mono text-slate-900 dark:text-white">146.2</span>
+                  <span class="text-xs font-mono text-slate-400">kW</span>
+                </div>
+              </div>
+              <div class="space-y-1.5 text-xs font-mono text-slate-600 dark:text-slate-300">
+                <div class="flex justify-between"><span>PDU Rack Bus:</span><span>108.5 kW</span></div>
+                <div class="flex justify-between"><span>In-Row DX Cooling:</span><span>37.7 kW</span></div>
+                <div class="flex justify-between"><span>Delta-T:</span><span>18.6°F</span></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-xs font-mono text-teal-600 dark:text-teal-400 font-semibold">
+                <span>Inspect Compute Bus</span>
+                <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+              </div>
+            </div>
+
+            <!-- Floor 2: Lecture Theatres -->
+            <div id="floor-card-2" onclick="inspectFloor(2)" class="floor-card bg-slate-50 dark:bg-slate-800/80 p-5 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col justify-between cursor-pointer hover:shadow-md transition-all relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">OPTIMIZED</span>
+                <span class="text-xs font-mono text-slate-400">ZONE 02</span>
+              </div>
+              <div class="my-4">
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white">Level 2: Lecture Theatres</h4>
+                <div class="flex items-baseline gap-1 mt-1">
+                  <span class="text-2xl font-bold font-mono text-slate-900 dark:text-white">64.5</span>
+                  <span class="text-xs font-mono text-slate-400">kW</span>
+                </div>
+              </div>
+              <div class="space-y-1.5 text-xs font-mono text-slate-600 dark:text-slate-300">
+                <div class="flex justify-between"><span>Occupancy:</span><span>142 seats (45%)</span></div>
+                <div class="flex justify-between"><span>CO₂ Ambient:</span><span>612 ppm</span></div>
+                <div class="flex justify-between"><span>VAV Static:</span><span>1.4 in. w.g.</span></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-xs font-mono text-teal-600 dark:text-teal-400 font-semibold">
+                <span>Inspect Ventilation</span>
+                <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+              </div>
+            </div>
+
+            <!-- Floor 1: Central Plant & M-01 -->
+            <div id="floor-card-1" onclick="inspectFloor(1)" class="floor-card bg-slate-50 dark:bg-slate-800/80 p-5 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col justify-between cursor-pointer hover:shadow-md transition-all relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 font-bold">ACTIVE DISPATCH</span>
+                <span class="text-xs font-mono text-slate-400">ZONE 01</span>
+              </div>
+              <div class="my-4">
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white">Level 1: Central Plant &amp; M-01</h4>
+                <div class="flex items-baseline gap-1 mt-1">
+                  <span class="text-2xl font-bold font-mono text-slate-900 dark:text-white">79.5</span>
+                  <span class="text-xs font-mono text-slate-400">kW Net</span>
+                </div>
+              </div>
+              <div class="space-y-1.5 text-xs font-mono text-slate-600 dark:text-slate-300">
+                <div class="flex justify-between"><span>Chiller CH-1:</span><span class="text-emerald-600 dark:text-emerald-400 font-bold">5.42 COP Lead</span></div>
+                <div class="flex justify-between"><span>BESS Ready:</span><span>120 kWh / 84%</span></div>
+                <div class="flex justify-between"><span>Grid Sync:</span><span>60.01 Hz / 0.98 PF</span></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-xs font-mono text-teal-600 dark:text-teal-400 font-semibold">
+                <span>Inspect Plant Diagnostics</span>
+                <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Dynamic Diagnostics Drawer for Selected Component -->
+          <div class="mt-6 p-5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4" id="twin-diagnostic-panel">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 border border-teal-200 dark:border-teal-800/60">
+                <span class="material-symbols-outlined text-[28px]" id="twin-panel-icon">schema</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-slate-900 dark:text-white" id="selected-floor-title">Selected: Level 4 Photonics Cleanroom (AHU-4 Fault)</span>
+                  <span class="px-2 py-0.5 bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 text-[10px] font-mono rounded font-bold" id="selected-floor-badge">Actuator Locked</span>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 max-w-2xl" id="selected-floor-desc">
+                  VAV Modulating Damper position locked at 82% over continuous 90m. Static pressure +48.2 Pa exceeds standard ±25 Pa limits. Energy penalty estimated at 24.6 kW.
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 w-full lg:w-auto shrink-0">
+              <button onclick="handleTwinPurge()" class="flex-1 lg:flex-none px-3.5 py-2 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-650 transition-colors flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">air</span>
+                <span>Force Purge Cycle</span>
+              </button>
+              <button onclick="handleTwinDynamicSetpoint()" class="flex-1 lg:flex-none px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">tune</span>
+                <span>Apply Dynamic Setpoint</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 3: ENERGY DATA & SUB-METER TELEMETRY                             -->
+      <!-- ===================================================================== -->
+      <div class="view-panel flex flex-col gap-6 hidden" id="view-energy-data">
+        <div class="bg-white dark:bg-[#0F172A] p-5 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada">
+          
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 gap-3 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <span class="text-xs font-mono uppercase text-sky-600 dark:text-sky-400 font-bold">Sub-System Circuit Ledger</span>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Sub-Meter Telemetry (IEEE 519 Compliant)</h2>
+            </div>
+            
+            <div class="flex items-center gap-2 flex-wrap">
+              <!-- Search filter input -->
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-2.5 top-2 text-slate-400 text-[16px]">search</span>
+                <input type="text" id="submeter-search-input" onkeyup="filterSubmeters()" placeholder="Search circuit or meter..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono focus:ring-1 focus:ring-teal-500 w-44 md:w-56">
+              </div>
+
+              <!-- Filter Category Buttons -->
+              <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                <button onclick="setCircuitFilter('all', this)" class="circuit-filter-btn px-2.5 py-1 rounded bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 font-bold">All</button>
+                <button onclick="setCircuitFilter('balanced', this)" class="circuit-filter-btn px-2.5 py-1 text-slate-600 dark:text-slate-400">Normal</button>
+                <button onclick="setCircuitFilter('warning', this)" class="circuit-filter-btn px-2.5 py-1 text-slate-600 dark:text-slate-400">Alerts</button>
+                <button onclick="setCircuitFilter('renewable', this)" class="circuit-filter-btn px-2.5 py-1 text-slate-600 dark:text-slate-400">PV/Storage</button>
+              </div>
+
+              <!-- CSV Download -->
+              <button onclick="downloadMeterLedgerCSV()" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold font-mono flex items-center gap-1 shadow-xs transition-colors">
+                <span class="material-symbols-outlined text-[16px]">download</span>
+                <span>Download CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Data Density Table -->
+          <div class="overflow-x-auto mt-4">
+            <table class="w-full text-left font-mono text-xs">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 uppercase text-[11px] border-b border-slate-200 dark:border-slate-700">
+                  <th class="py-3 px-4 rounded-l-lg">Meter ID</th>
+                  <th class="py-3 px-3">Subsystem Description</th>
+                  <th class="py-3 px-3 text-right">Active P (kW)</th>
+                  <th class="py-3 px-3 text-right">Reactive Q (kVAR)</th>
+                  <th class="py-3 px-3 text-right">Voltage L-L (V)</th>
+                  <th class="py-3 px-3 text-right">THD Current (%)</th>
+                  <th class="py-3 px-3 text-right">Power Factor</th>
+                  <th class="py-3 px-4 text-center rounded-r-lg">Phase Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80" id="submeters-table-body">
+                <!-- Circuit M-01 -->
+                <tr class="submeter-row hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer" data-category="balanced" onclick="inspectCircuit('M-01', 'Main 480V Facility Switchgear', 418.6, 42.1, 481.2, 0.96, '2.4%')">
+                  <td class="py-3.5 px-4 font-bold text-teal-600 dark:text-teal-400">M-01</td>
+                  <td class="py-3.5 px-3 font-sans font-medium text-slate-900 dark:text-white">Main 480V Facility Switchgear</td>
+                  <td class="py-3.5 px-3 text-right font-bold text-slate-900 dark:text-white">418.6</td>
+                  <td class="py-3.5 px-3 text-right text-slate-500">42.1</td>
+                  <td class="py-3.5 px-3 text-right text-slate-500">481.2</td>
+                  <td class="py-3.5 px-3 text-right text-emerald-600 dark:text-emerald-400">2.4%</td>
+                  <td class="py-3.5 px-3 text-right text-emerald-600 dark:text-emerald-400 font-bold">0.96</td>
+                  <td class="py-3.5 px-4 text-center">
+                    <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-medium">Balanced (1.2% Δ)</span>
+                  </td>
+                </tr>
+
+                <!-- Circuit M-02 -->
+                <tr class="submeter-row hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer" data-category="balanced" onclick="inspectCircuit('M-02', 'York Centrifugal Chiller Plant', 198.2, 31.8, 480.8, 0.95, '3.1%')">
+                  <td class="py-3.5 px-4 font-bold text-sky-600 dark:text-sky-400">M-02</td>
+                  <td class="py-3.5 px-3 font-sans font-medium text-slate-900 dark:text-white">York Centrifugal Chiller Plant</td>
+                  <td class="py-3.5 px-3 text-right font-bold text-slate-900 dark:text-white">198.2</td>
+                  <td class="py-3.5 px-3 text-right text-slate-500">31.8</td>
+                  <td class="py-3.5 px-3 text-right text-slate-500">480.8</td>
+                  <td class="py-3.5 px-3 text-right text-slate-500">3.1%</td>
+                  <td class="py-3.5 px-3 text-right text-emerald-600 dark:text-emerald-400 font-bold">0.95</td>
+                  <td class="py-3.5 px-4 text-center">
+                    <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-medium">Balanced</span>
+                  </td>
+                </tr>
+
+                <!-- Circuit M-03 (Warning) -->
+                <tr class="submeter-row bg-red-50/50 dark:bg-red-950/20 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer" data-category="warning" onclick="inspectCircuit('M-03', 'Photonics Cleanroom AHU & Exh.', 114.5, 28.4, 479.4, 0.89, '5.8% (Warn)')">
+                  <td class="py-3.5 px-4 font-bold text-red-600 dark:text-red-400">M-03</td>
+                  <td class="py-3.5 px-3 font-sans font-medium text-slate-900 dark:text-white">Photonics Cleanroom AHU &amp; Exh.</td>
+                  <td class="py-3.5 px-3 text-right font-bold text-red-600 dark:text-red-400">114.5</td>
+                  <td class="py-3.5 px-3 text-right text-red-600 dark:text-red-400">28.4</td>
+                  <td class="py-3.5 px-3 text-right text-slate-500">479.4</td>
+                  <td class="py-3.5 px-3 text-right text-red-600 dark:text-red-400 font-bold">5.8% (Warn)</td>
+                  <td class="py-3.5 px-3 text-right text-red-600 dark:text-red-400 font-bold">0.89</td>
+                  <td class="py-3.5 px-4 text-center">
+                    <span class="px-2 py-0.5 rounded text-[11px] bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 font-bold">Unbalanced (4.8% Δ)</span>
+                  </td>
+                </tr>
+
+                <!-- Circuit M-04 -->
+                <tr class="submeter-row hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer" data-category="balanced" onclick="inspectCircuit('M-04', 'NVIDIA GPU Cluster PDU Bus', 72.3, 6.1, 482.0, 0.99, '1.8%')">
+                  <td class="py-3.5 px-4 font-bold text-teal-600 dark:text-teal-400">M-04</td>
+                  <td class="py-3.5 px-3 font-sans font-medium text-slate-900 dark:text-white">NVIDIA GPU Cluster PDU Bus</td>
+                  <td class="py-3.5 px-3 text-right font-bold text-slate-900 dark:text-white">72.3</td>
+                  <td class="py-3.5 px-3 text-right text-slate-500">6.1</td>
+                  <td class="py-3.5 px-3 text-right text-slate-500">482.0</td>
+                  <td class="py-3.5 px-3 text-right text-emerald-600 dark:text-emerald-400">1.8%</td>
+                  <td class="py-3.5 px-3 text-right text-emerald-600 dark:text-emerald-400 font-bold">0.99</td>
+                  <td class="py-3.5 px-4 text-center">
+                    <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-medium">Balanced</span>
+                  </td>
+                </tr>
+
+                <!-- Circuit M-05 (Renewable) -->
+                <tr class="submeter-row hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer" data-category="renewable" onclick="inspectCircuit('M-05', 'Rooftop Solar PV Inverter 100kW', -68.4, 2.2, 481.5, 1.00, '1.2%')">
+                  <td class="py-3.5 px-4 font-bold text-emerald-600 dark:text-emerald-400">M-05</td>
+                  <td class="py-3.5 px-3 font-sans font-medium text-slate-900 dark:text-white">Rooftop Solar PV Inverter 100kW</td>
+                  <td class="py-3.5 px-3 text-right font-bold text-emerald-600 dark:text-emerald-400">-68.4</td>
+                  <td class="py-3.5 px-3 text-right text-slate-500">2.2</td>
+                  <td class="py-3.5 px-3 text-right text-slate-500">481.5</td>
+                  <td class="py-3.5 px-3 text-right text-emerald-600 dark:text-emerald-400">1.2%</td>
+                  <td class="py-3.5 px-3 text-right text-emerald-600 dark:text-emerald-400 font-bold">1.00</td>
+                  <td class="py-3.5 px-4 text-center">
+                    <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold">Exporting PV</span>
+                  </td>
+                </tr>
+
+                <!-- Circuit M-06 (BESS) -->
+                <tr class="submeter-row hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer" data-category="renewable" onclick="inspectCircuit('M-06', 'LiFePO4 BESS Bidirectional Inverter', -20.0, 0.8, 481.0, 0.99, '1.5%')">
+                  <td class="py-3.5 px-4 font-bold text-sky-600 dark:text-sky-400">M-06</td>
+                  <td class="py-3.5 px-3 font-sans font-medium text-slate-900 dark:text-white">LiFePO4 BESS Bidirectional Inverter</td>
+                  <td class="py-3.5 px-3 text-right font-bold text-sky-600 dark:text-sky-400">-20.0</td>
+                  <td class="py-3.5 px-3 text-right text-slate-500">0.8</td>
+                  <td class="py-3.5 px-3 text-right text-slate-500">481.0</td>
+                  <td class="py-3.5 px-3 text-right text-emerald-600 dark:text-emerald-400">1.5%</td>
+                  <td class="py-3.5 px-3 text-right text-emerald-600 dark:text-emerald-400 font-bold">0.99</td>
+                  <td class="py-3.5 px-4 text-center">
+                    <span class="px-2 py-0.5 rounded text-[11px] bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-bold">Ready Discharge</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Dynamic Phase Inspection Drawer (Appears when clicking a circuit) -->
+          <div id="circuit-inspection-drawer" class="mt-6 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-700">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs uppercase text-teal-600 dark:text-teal-400 font-mono" id="insp-meter-id">M-01</span>
+                <span class="text-xs font-semibold text-slate-800 dark:text-slate-100" id="insp-meter-name">Main 480V Facility Switchgear</span>
+              </div>
+              <span class="text-[11px] font-mono text-slate-400">Real-Time Phase Phasor Telemetry</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3 font-mono text-xs">
+              <div class="p-3 bg-white dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                <div class="text-slate-400 text-[10px] uppercase font-bold">Phase A</div>
+                <div class="text-base font-bold text-slate-900 dark:text-white mt-1">277.2 V &bull; 502 A</div>
+                <div class="text-[11px] text-teal-600 dark:text-teal-400 mt-0.5">PF: 0.96 &bull; 0° Phase Angle</div>
+              </div>
+              <div class="p-3 bg-white dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                <div class="text-slate-400 text-[10px] uppercase font-bold">Phase B</div>
+                <div class="text-base font-bold text-slate-900 dark:text-white mt-1">277.9 V &bull; 498 A</div>
+                <div class="text-[11px] text-teal-600 dark:text-teal-400 mt-0.5">PF: 0.97 &bull; 120° Phase Angle</div>
+              </div>
+              <div class="p-3 bg-white dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                <div class="text-slate-400 text-[10px] uppercase font-bold">Phase C</div>
+                <div class="text-base font-bold text-slate-900 dark:text-white mt-1">276.8 V &bull; 508 A</div>
+                <div class="text-[11px] text-teal-600 dark:text-teal-400 mt-0.5">PF: 0.95 &bull; 240° Phase Angle</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Power Quality Telemetry Badges (Harmonics, Phase Balance, Grid Frequency) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white dark:bg-[#0F172A] p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs uppercase text-slate-500 dark:text-slate-400 font-mono font-semibold">IEEE 519 Current THD</span>
+              <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-[20px]">equalizer</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-3xl font-bold font-mono text-slate-900 dark:text-white">2.41%</span>
+              <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold">&lt; 5.0% Limit</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 font-mono">Total Harmonic Distortion within IEEE 519 standard across PCC.</p>
+          </div>
+
+          <div class="bg-white dark:bg-[#0F172A] p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs uppercase text-slate-500 dark:text-slate-400 font-mono font-semibold">3-Phase Voltage Balance</span>
+              <span class="material-symbols-outlined text-teal-600 dark:text-teal-400 text-[20px]">balance</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-3xl font-bold font-mono text-slate-900 dark:text-white">0.42%</span>
+              <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold">Optimal (&lt;2%)</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 font-mono">Phase A: 277.2V | Phase B: 277.9V | Phase C: 276.8V</p>
+          </div>
+
+          <div class="bg-white dark:bg-[#0F172A] p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs uppercase text-slate-500 dark:text-slate-400 font-mono font-semibold">ISO-NE Grid Frequency</span>
+              <span class="material-symbols-outlined text-sky-600 dark:text-sky-400 text-[20px]">sync_saved_locally</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-3xl font-bold font-mono text-slate-900 dark:text-white" id="grid-frequency-badge">60.012</span>
+              <span class="text-xs font-mono text-slate-400">Hz</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 font-mono">Zero crossing synchronized; zero phase slip-angle drift.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 4: DEMAND FORECAST & PEAK MITIGATION                             -->
+      <!-- ===================================================================== -->
+      <div class="view-panel flex flex-col gap-6 hidden" id="view-demand-forecast">
+        <div class="bg-white dark:bg-[#0F172A] p-5 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada">
+          
+          <div class="flex flex-col md:flex-row md:items-center justify-between pb-5 gap-4 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <span class="text-xs font-mono uppercase text-sky-600 dark:text-sky-400 font-bold">Quantile Deep Forecasting</span>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">72-Hour Demand Lookahead &amp; Uncertainty Fan</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">Temporal Fusion Transformer (TFT) with P10, P50, and P90 confidence intervals</p>
+            </div>
+            
+            <div class="flex items-center gap-3 flex-wrap">
+              <!-- Forecast Model Selector -->
+              <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-lg text-xs font-mono select-none">
+                <button onclick="setForecastModel('TFT', this)" class="forecast-model-btn px-2.5 py-1 bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 rounded font-bold">TFT + PINN</button>
+                <button onclick="setForecastModel('Prophet', this)" class="forecast-model-btn px-2.5 py-1 text-slate-600 dark:text-slate-400">Prophet</button>
+                <button onclick="setForecastModel('XGBoost', this)" class="forecast-model-btn px-2.5 py-1 text-slate-600 dark:text-slate-400">XGBoost</button>
+              </div>
+
+              <!-- Re-run Ingestion Button -->
+              <button onclick="rerunForecastIngestion()" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors">
+                <span class="material-symbols-outlined text-[16px]" id="forecast-refresh-icon">refresh</span>
+                <span>Re-run Ingestion</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Curve Toggle Checkboxes -->
+          <div class="flex items-center gap-4 py-3 text-xs font-mono border-b border-slate-100 dark:border-slate-800 flex-wrap">
+            <span class="text-slate-400 font-bold">Layers:</span>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="toggle-p90" checked onchange="toggleForecastLayer('p90')" class="rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+              <span class="text-sky-600 dark:text-sky-400 font-semibold">P90 Uncertainty Envelope</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="toggle-p50" checked onchange="toggleForecastLayer('p50')" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500">
+              <span class="text-teal-700 dark:text-teal-300 font-semibold">P50 Baseline Trajectory</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="toggle-mitigated" checked onchange="toggleForecastLayer('mitigated')" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+              <span class="text-emerald-700 dark:text-emerald-300 font-semibold">BESS Shaved Trajectory</span>
+            </label>
+          </div>
+
+          <!-- TFT Quantile Forecast SVG Curve -->
+          <div class="w-full h-80 relative mt-4">
+            <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 1000 300">
+              <defs>
+                <linearGradient id="p90Shade" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.35"></stop>
+                  <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.05"></stop>
+                </linearGradient>
+              </defs>
+
+              <!-- Y-Axis Grid Lines -->
+              <line opacity="0.3" stroke="#94A3B8" stroke-dasharray="4,4" stroke-width="0.75" x1="60" x2="980" y1="50" y2="50"></line>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="15" y="54">500 kW</text>
+
+              <!-- Ratchet Limit Line (450 kW) -->
+              <line stroke="#EF4444" stroke-dasharray="6,4" stroke-width="1.75" x1="60" x2="980" y1="90" y2="90"></line>
+              <text fill="#EF4444" font-family="JetBrains Mono" font-size="10" font-weight="bold" x="15" y="94">450 kW Cap</text>
+
+              <line opacity="0.3" stroke="#94A3B8" stroke-dasharray="4,4" stroke-width="0.75" x1="60" x2="980" y1="150" y2="150"></line>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="15" y="154">350 kW</text>
+
+              <line opacity="0.3" stroke="#94A3B8" stroke-dasharray="4,4" stroke-width="0.75" x1="60" x2="980" y1="210" y2="210"></line>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="15" y="214">250 kW</text>
+
+              <line stroke="#64748B" stroke-width="1" x1="60" x2="980" y1="260" y2="260"></line>
+
+              <!-- Timeline X-Axis (Days) -->
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="60" y="280">T=0h (Now)</text>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="210" y="280">+12h</text>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="360" y="280">+24h (Day 1 Peak)</text>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="520" y="280">+36h</text>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="680" y="280">+48h (Day 2 Peak)</text>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="830" y="280">+60h</text>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="10" x="940" y="280">+72h</text>
+
+              <!-- Quantile Uncertainty Envelope (P90 Upper, P10 Lower Band) -->
+              <path id="svg-p90-envelope" d="M 60,160 C 140,120 220,110 360,70 C 440,90 520,190 600,180 C 680,80 750,75 820,130 C 890,170 940,190 980,180 L 980,225 C 940,230 890,215 820,180 C 750,130 680,140 600,230 C 520,240 440,160 360,135 C 220,160 140,170 60,170 Z" fill="url(#p90Shade)"></path>
+
+              <!-- P50 Median Line (Blue) -->
+              <path id="svg-p50-line" d="M 60,165 C 140,140 220,130 360,95 C 440,120 520,215 600,205 C 680,105 750,100 820,150 C 890,190 940,210 980,200" fill="none" stroke="#0284C7" stroke-width="2.5"></path>
+
+              <!-- Optimized Trajectory with Curtailment & Pre-cooling (Green dashed) -->
+              <path id="svg-mitigated-line" d="M 60,165 C 140,150 220,145 360,118 C 440,135 520,215 600,205 C 680,125 750,115 820,155 C 890,190 940,210 980,200" fill="none" stroke="#0D9488" stroke-dasharray="6,3" stroke-width="2.5"></path>
+
+              <!-- Mitigation Window Shade (Day 1 Peak) -->
+              <rect fill="#0D9488" fill-opacity="0.10" height="205" rx="4" width="100" x="310" y="55"></rect>
+              <text fill="#0D9488" font-family="JetBrains Mono" font-size="9" font-weight="bold" x="316" y="70">Pre-cooling + BESS</text>
+            </svg>
+          </div>
+
+          <!-- Interactive Peak Shaving Simulator Controls -->
+          <div class="mt-6 p-5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-700">
+              <span class="font-bold text-xs uppercase text-teal-600 dark:text-teal-400 font-mono flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">tune</span>
+                <span>Interactive Peak Shaving Simulator</span>
+              </span>
+              <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold" id="sim-savings-display">Avoided Ratchet Cost: $2,840.00/mo</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+              <!-- Slider 1: BESS Discharge Rate -->
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1.5">
+                  <span class="text-slate-700 dark:text-slate-300 font-medium">BESS Battery Injection Rate:</span>
+                  <span class="font-bold text-teal-600 dark:text-teal-400" id="bess-slider-val">35 kW</span>
+                </div>
+                <input type="range" id="bess-slider" min="0" max="50" step="5" value="35" oninput="updatePeakShaveSimulator()" class="w-full cursor-pointer h-2 bg-slate-200 dark:bg-slate-700 rounded-lg">
+                <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+                  <span>0 kW (Off)</span>
+                  <span>25 kW</span>
+                  <span>50 kW (Max Safe Discharge)</span>
+                </div>
+              </div>
+
+              <!-- Slider 2: Pre-Cooling Setpoint Offset -->
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1.5">
+                  <span class="text-slate-700 dark:text-slate-300 font-medium">Pre-Cooling Thermal Mass Offset:</span>
+                  <span class="font-bold text-sky-600 dark:text-sky-400" id="precool-slider-val">+2.5°F Offset</span>
+                </div>
+                <input type="range" id="precool-slider" min="0" max="4" step="0.5" value="2.5" oninput="updatePeakShaveSimulator()" class="w-full cursor-pointer h-2 bg-slate-200 dark:bg-slate-700 rounded-lg">
+                <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+                  <span>0.0°F (Baseline)</span>
+                  <span>+2.0°F</span>
+                  <span>+4.0°F (Max Chilled Water Subcool)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recalculated Output Box -->
+            <div class="mt-4 p-3 bg-white dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono">
+              <div class="flex items-center gap-4 flex-wrap">
+                <div>
+                  <span class="text-slate-400 block text-[10px]">RAW UNMITIGATED PEAK</span>
+                  <span class="font-bold text-slate-900 dark:text-white">462.4 kW</span>
+                </div>
+                <span class="text-slate-300 dark:text-slate-600">&rarr;</span>
+                <div>
+                  <span class="text-slate-400 block text-[10px]">SHAVED NET PEAK</span>
+                  <span class="font-bold text-teal-600 dark:text-teal-400 text-sm" id="sim-net-peak">418.4 kW</span>
+                </div>
+                <span class="text-slate-300 dark:text-slate-600">&bull;</span>
+                <div>
+                  <span class="text-slate-400 block text-[10px]">HEADROOM BELOW CAP</span>
+                  <span class="font-bold text-emerald-600 dark:text-emerald-400" id="sim-headroom">+31.6 kW (Protected)</span>
+                </div>
+              </div>
+
+              <button onclick="commitSimulatedSetpoint()" class="w-full sm:w-auto px-3.5 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded font-semibold transition-colors flex items-center justify-center gap-1 shadow-xs">
+                <span class="material-symbols-outlined text-[15px]">send</span>
+                <span>Lock Setpoints to Fieldbus</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 5: ANOMALY DETECTION LAB                                         -->
+      <!-- ===================================================================== -->
+      <div class="view-panel flex flex-col gap-6 hidden" id="view-anomaly-detection">
+        <div class="bg-white dark:bg-[#0F172A] p-5 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada">
+          
+          <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 gap-4 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <span class="text-xs font-mono uppercase text-red-600 dark:text-red-400 font-bold">Unsupervised Telemetry Residuals</span>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Continuous Anomaly Detector &amp; Fault Attribution</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">Rolling statistical excursion tracker with dynamic σ-sigma envelope boundaries</p>
+            </div>
+            
+            <div class="flex items-center gap-3 flex-wrap">
+              <!-- Threshold Sensitivity Slider -->
+              <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                <span class="text-slate-500">Trip Sensitivity:</span>
+                <input type="range" id="anomaly-sigma-slider" min="1.5" max="3.5" step="0.5" value="2.5" oninput="updateAnomalySensitivity(this.value)" class="w-20 cursor-pointer h-1.5 bg-slate-200 dark:bg-slate-700 rounded">
+                <span class="font-bold text-teal-600 dark:text-teal-400" id="sigma-val-label">&plusmn;2.5&sigma;</span>
+              </div>
+
+              <!-- Filter Pills -->
+              <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-lg text-xs font-mono">
+                <button onclick="filterAnomalies('all', this)" class="anomaly-filter-btn px-2.5 py-1 rounded bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 font-bold">All (3)</button>
+                <button onclick="filterAnomalies('critical', this)" class="anomaly-filter-btn px-2.5 py-1 text-slate-600 dark:text-slate-400">Critical (1)</button>
+                <button onclick="filterAnomalies('resolved', this)" class="anomaly-filter-btn px-2.5 py-1 text-slate-600 dark:text-slate-400">Resolved (1)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Anomaly Residual Sparkline Stream (SVG) -->
+          <div class="w-full h-64 bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 relative my-6 border border-slate-200/80 dark:border-slate-700/80">
+            <div class="flex justify-between items-center text-xs font-mono text-slate-500 dark:text-slate-400 mb-2">
+              <span>Residual Stream: &epsilon; = |Actual Telemetry - Physics Model PINN|</span>
+              <span class="text-red-600 dark:text-red-400 font-bold">Trip Limit: &gt; 2.5&sigma; (Mahalanobis D&sup2; = 9.4)</span>
+            </div>
+            
+            <svg class="w-full h-48" preserveAspectRatio="none" viewBox="0 0 1000 200">
+              <!-- Threshold Lines (Sigma) -->
+              <line id="sigma-top-line" stroke="#EF4444" stroke-dasharray="4,4" stroke-width="1.5" x1="0" x2="1000" y1="40" y2="40"></line>
+              <text id="sigma-top-text" fill="#EF4444" font-family="JetBrains Mono" font-size="10" x="10" y="34">+2.5&sigma; Trip Limit</text>
+
+              <line stroke="#64748B" stroke-dasharray="2,2" stroke-width="0.75" x1="0" x2="1000" y1="100" y2="100"></line>
+              <text fill="#64748B" font-family="JetBrains Mono" font-size="9" x="10" y="94">Mean Residual (0.00 kW)</text>
+
+              <line id="sigma-bot-line" stroke="#EF4444" stroke-dasharray="4,4" stroke-width="1.5" x1="0" x2="1000" y1="160" y2="160"></line>
+              <text id="sigma-bot-text" fill="#EF4444" font-family="JetBrains Mono" font-size="10" x="10" y="174">-2.5&sigma; Trip Limit</text>
+
+              <!-- Residual Line that Breaches Threshold at X=720 -->
+              <path d="M 0,105 Q 80,98 150,104 T 300,102 T 450,110 T 600,94 L 700,92 L 730,28 L 760,22 L 800,32 L 840,90 L 920,98 L 1000,102" fill="none" stroke="#EF4444" stroke-width="2.5"></path>
+
+              <!-- Anomaly Pin Callout -->
+              <circle cx="745" cy="22" fill="#EF4444" r="6"></circle>
+              <rect fill="#FEE2E2" stroke="#FCA5A5" height="20" rx="3" width="140" x="695" y="2"></rect>
+              <text fill="#991B1B" font-family="JetBrains Mono" font-size="9" font-weight="bold" x="702" y="15">&Delta; = +34.2 kW Excursion</text>
+            </svg>
+          </div>
+
+          <!-- Root Cause Attribution Deck -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="anomaly-cards-grid">
+            
+            <!-- Critical Issue Card -->
+            <div id="anomaly-card-ahu4" class="anomaly-item bg-slate-50 dark:bg-slate-800/80 p-5 rounded-xl border-l-4 border-red-500 border border-slate-200 dark:border-slate-700 flex flex-col justify-between" data-type="critical">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono text-red-600 dark:text-red-400 font-bold">ATTRIBUTION: 94.2% CONF</span>
+                  <span class="px-2 py-0.5 rounded bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 text-[10px] font-mono font-bold">Trip Active</span>
+                </div>
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white mt-2">Level 4 Cleanroom Bypass Seized</h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                  Hydronic modulating valve stuck at 82% open position. Fan motor drawing excess 24.6 kW under static counter-pressure.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 flex gap-2">
+                <button onclick="forceActuatorCycle(this)" id="btn-actuator-cycle" class="w-full py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold font-mono transition-colors flex items-center justify-center gap-1.5 shadow-xs">
+                  <span class="material-symbols-outlined text-[16px]">sync</span>
+                  <span>Force Actuator Cycle</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Warning Issue Card (Resolved) -->
+            <div class="anomaly-item bg-slate-50 dark:bg-slate-800/80 p-5 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col justify-between" data-type="resolved">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono text-slate-400 font-bold">TRANSIENT SPIKE: CLEARED</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-mono">Resolved</span>
+                </div>
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white mt-2">GPU Cryo-Cooling Inrush Surge</h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                  In-row cooler compressor start drew 48A initial surge for 220ms. Return water temperature returned to nominal 45.1°F.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-400 flex items-center justify-between">
+                <span>Resolved 14m ago</span>
+                <button onclick="showToast('InfluxDB Query', 'Surge trace #4489 exported to telemetry bucket.', 'info')" class="text-teal-600 hover:underline">View Trace</button>
+              </div>
+            </div>
+
+            <!-- Optimization Issue Card (Maintenance) -->
+            <div class="anomaly-item bg-slate-50 dark:bg-slate-800/80 p-5 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col justify-between" data-type="maintenance">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono text-sky-600 dark:text-sky-400 font-bold">PV DEGRADATION METRIC</span>
+                  <span class="px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 text-[10px] font-mono">Advisory</span>
+                </div>
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white mt-2">String 3 Soiling Attenuation</h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                  Photovoltaic String 3 output is -11.4% below clear-sky pyranometer model expectation. Wash cycle recommended.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 text-xs font-mono text-sky-600 dark:text-sky-400 flex items-center justify-between">
+                <span>Yield Drag: $12.40/day</span>
+                <button onclick="showToast('Work Order', 'Facilities cleaning ticket #WO-8021 created.', 'success')" class="hover:underline font-bold">Create Ticket</button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 6: PREDICTIVE OPTIMIZATION & MPC SUPERVISORY DISPATCH            -->
+      <!-- ===================================================================== -->
+      <div class="view-panel flex flex-col gap-6 hidden" id="view-predictive-optimization">
+        <div class="bg-white dark:bg-[#0F172A] p-5 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada">
+          
+          <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 gap-4 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <span class="text-xs font-mono uppercase text-teal-600 dark:text-teal-400 font-bold">Model Predictive Control (MPC)</span>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Supervisory Dispatch &amp; Energy Arbitrage</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">Multi-objective cost optimization incorporating Eversource TOU rates</p>
+            </div>
+            
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <span class="text-xs font-mono text-slate-400 block">Projected MPC Yield</span>
+                <span class="text-lg font-bold text-teal-600 dark:text-teal-400 font-mono" id="mpc-projected-savings">$1,840.50 / week</span>
+              </div>
+              <button onclick="commitAllSetpoints()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95">
+                <span class="material-symbols-outlined text-[18px]">done_all</span>
+                <span>Commit All Setpoints</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- MPC Objective Weight Tuning Sliders -->
+          <div class="my-6 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-100 font-mono flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-teal-600 text-[18px]">tune</span>
+                <span>MPC Objective Formulation Weights</span>
+              </span>
+              <button onclick="resolveMPCHorizon()" class="text-xs font-mono text-teal-600 dark:text-teal-400 font-bold hover:underline flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px]" id="mpc-solve-spinner">autorenew</span>
+                <span>Re-solve Horizon</span>
+              </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span>Cost Arbitrage Minimization:</span>
+                  <span class="font-bold text-teal-600" id="w-cost-val">60%</span>
+                </div>
+                <input type="range" min="10" max="90" value="60" oninput="document.getElementById('w-cost-val').textContent = this.value + '%'" class="w-full cursor-pointer">
+              </div>
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span>Thermal Comfort Envelope SLA:</span>
+                  <span class="font-bold text-sky-600" id="w-comfort-val">25%</span>
+                </div>
+                <input type="range" min="10" max="90" value="25" oninput="document.getElementById('w-comfort-val').textContent = this.value + '%'" class="w-full cursor-pointer">
+              </div>
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span>BESS Degradation Constraint:</span>
+                  <span class="font-bold text-emerald-600" id="w-bess-val">15%</span>
+                </div>
+                <input type="range" min="5" max="50" value="15" oninput="document.getElementById('w-bess-val').textContent = this.value + '%'" class="w-full cursor-pointer">
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-time Setpoint Dispatch Control Queue Table -->
+          <div class="overflow-x-auto mb-6">
+            <table class="w-full text-left font-mono text-xs">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 uppercase text-[11px] border-b border-slate-200 dark:border-slate-700">
+                  <th class="py-3 px-4 rounded-l-lg">Target Actuator</th>
+                  <th class="py-3 px-3">BMS Protocol / Point</th>
+                  <th class="py-3 px-3 text-right">Current Value</th>
+                  <th class="py-3 px-3 text-right text-teal-600 dark:text-teal-400 font-bold">Optimal Target</th>
+                  <th class="py-3 px-3 text-right">Yield ($/hr)</th>
+                  <th class="py-3 px-3 text-center">Status</th>
+                  <th class="py-3 px-4 text-right rounded-r-lg">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80" id="setpoints-table-body">
+                <!-- Setpoint 1 -->
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                  <td class="py-3 px-4 font-sans font-medium text-slate-900 dark:text-white">CH-1 Chilled Water Supply Temp</td>
+                  <td class="py-3 px-3 text-slate-400 text-[11px]">BACnet/IP: 4001:AV-12</td>
+                  <td class="py-3 px-3 text-right text-slate-700 dark:text-slate-300">44.0°F</td>
+                  <td class="py-3 px-3 text-right text-teal-600 dark:text-teal-400 font-bold">46.5°F (+2.5°F)</td>
+                  <td class="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400">+$14.20/hr</td>
+                  <td class="py-3 px-3 text-center">
+                    <span class="px-2 py-0.5 rounded text-[11px] bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 font-medium">Pending Commit</span>
+                  </td>
+                  <td class="py-3 px-4 text-right">
+                    <button onclick="dispatchSingle(this, 'CH-1 Chilled Water Temp')" class="px-2.5 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-teal-600 hover:text-white rounded text-xs transition-colors">
+                      Dispatch
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Setpoint 2 -->
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                  <td class="py-3 px-4 font-sans font-medium text-slate-900 dark:text-white">LiFePO4 BESS Inverter Mode</td>
+                  <td class="py-3 px-3 text-slate-400 text-[11px]">Modbus-TCP: 502:REG-4028</td>
+                  <td class="py-3 px-3 text-right text-slate-700 dark:text-slate-300">Float / 0 kW</td>
+                  <td class="py-3 px-3 text-right text-teal-600 dark:text-teal-400 font-bold">Discharge @ 35 kW</td>
+                  <td class="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400">+$22.50/hr</td>
+                  <td class="py-3 px-3 text-center">
+                    <span class="px-2 py-0.5 rounded text-[11px] bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 font-medium">Scheduled 14:15</span>
+                  </td>
+                  <td class="py-3 px-4 text-right">
+                    <button onclick="dispatchSingle(this, 'BESS Inverter Dispatch')" class="px-2.5 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-teal-600 hover:text-white rounded text-xs transition-colors">
+                      Dispatch
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Setpoint 3 -->
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                  <td class="py-3 px-4 font-sans font-medium text-slate-900 dark:text-white">Level 2 Classroom Static Reset</td>
+                  <td class="py-3 px-3 text-slate-400 text-[11px]">BACnet/IP: 4002:AV-88</td>
+                  <td class="py-3 px-3 text-right text-slate-700 dark:text-slate-300">1.8 in. w.g.</td>
+                  <td class="py-3 px-3 text-right text-teal-600 dark:text-teal-400 font-bold">1.4 in. w.g.</td>
+                  <td class="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400">+$6.80/hr</td>
+                  <td class="py-3 px-3 text-center">
+                    <span class="px-2 py-0.5 rounded text-[11px] bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-medium">Active Dispatched</span>
+                  </td>
+                  <td class="py-3 px-4 text-right">
+                    <button class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 text-slate-400 rounded text-xs opacity-60 cursor-not-allowed" disabled>Locked</button>
+                  </td>
+                </tr>
+
+                <!-- Setpoint 4 -->
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                  <td class="py-3 px-4 font-sans font-medium text-slate-900 dark:text-white">Cooling Tower VFD Secondary Speed</td>
+                  <td class="py-3 px-3 text-slate-400 text-[11px]">BACnet/IP: 4001:AO-04</td>
+                  <td class="py-3 px-3 text-right text-slate-700 dark:text-slate-300">58.0 Hz</td>
+                  <td class="py-3 px-3 text-right text-teal-600 dark:text-teal-400 font-bold">48.5 Hz</td>
+                  <td class="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400">+$8.40/hr</td>
+                  <td class="py-3 px-3 text-center">
+                    <span class="px-2 py-0.5 rounded text-[11px] bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 font-medium">Pending Commit</span>
+                  </td>
+                  <td class="py-3 px-4 text-right">
+                    <button onclick="dispatchSingle(this, 'Cooling Tower VFD Speed')" class="px-2.5 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-teal-600 hover:text-white rounded text-xs transition-colors">
+                      Dispatch
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Staging COP Curve & BESS Health Quad -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-50 dark:bg-slate-800/70 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+              <div class="flex items-center justify-between pb-3">
+                <h4 class="text-xs uppercase font-bold text-slate-900 dark:text-white font-mono">Chiller Staging &amp; COP Curve</h4>
+                <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold">COP: 5.42 Lead</span>
+              </div>
+              <div class="space-y-2.5 font-mono text-xs">
+                <div class="flex justify-between items-center bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                  <span>CH-01 (Centrifugal Lead, 350-Ton):</span>
+                  <span class="text-teal-600 dark:text-teal-400 font-bold">78% Load (Optimal Zone)</span>
+                </div>
+                <div class="flex justify-between items-center bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                  <span>CH-02 (Screw Standby, 200-Ton):</span>
+                  <span class="text-slate-400">Standby Off (Avoids Parasitic Lift)</span>
+                </div>
+                <div class="flex justify-between items-center bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                  <span>Condenser Approach:</span>
+                  <span class="text-emerald-600 dark:text-emerald-400 font-bold">6.2°F (Wet Bulb Margin)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 dark:bg-slate-800/70 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+              <div class="flex items-center justify-between pb-3">
+                <h4 class="text-xs uppercase font-bold text-slate-900 dark:text-white font-mono">BESS Storage State &amp; Health</h4>
+                <span class="text-xs font-mono text-sky-600 dark:text-sky-400 font-bold">120 kWh Capacity</span>
+              </div>
+              <div class="space-y-2.5 font-mono text-xs">
+                <div class="flex justify-between items-center bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                  <span>State of Charge (SoC):</span>
+                  <span class="text-sky-600 dark:text-sky-400 font-bold">84.2% (101.0 kWh Available)</span>
+                </div>
+                <div class="flex justify-between items-center bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                  <span>State of Health (SoH):</span>
+                  <span class="text-emerald-600 dark:text-emerald-400 font-bold">98.8% (312 Equiv. Cycles)</span>
+                </div>
+                <div class="flex justify-between items-center bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                  <span>Max Discharge Allowed:</span>
+                  <span class="text-teal-600 dark:text-teal-400 font-bold">50.0 kW (Limited to 35 kW for life)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 7: MODEL EVALUATION & TELEMETRY BENCHMARKS                       -->
+      <!-- ===================================================================== -->
+      <div class="view-panel flex flex-col gap-6 hidden" id="view-model-evaluation">
+        <div class="bg-white dark:bg-[#0F172A] p-5 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada">
+          
+          <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 gap-4 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <span class="text-xs font-mono uppercase text-emerald-600 dark:text-emerald-400 font-bold">ASHRAE Guideline 14 Compliance</span>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Machine Learning Telemetry Benchmarks</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">Statistical validation against calibrated sub-meters (M-01 through M-06)</p>
+            </div>
+            
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 rounded-lg text-xs font-mono font-bold border border-emerald-200 dark:border-emerald-800">
+                ASHRAE 14 Approved
+              </span>
+            </div>
+          </div>
+
+          <!-- ASHRAE 14 Metric Quad -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
+            <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-mono text-slate-400 uppercase font-bold">CV(RMSE)</span>
+              <div class="my-2 flex items-baseline gap-2">
+                <span class="text-2xl font-bold font-mono text-teal-600 dark:text-teal-400">4.18%</span>
+                <span class="text-xs font-mono text-slate-400">&lt; 15% req</span>
+              </div>
+              <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-semibold">Passed &bull; Level 4 Calibrated</span>
+            </div>
+
+            <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-mono text-slate-400 uppercase font-bold">NMBE (Normalized Bias)</span>
+              <div class="my-2 flex items-baseline gap-2">
+                <span class="text-2xl font-bold font-mono text-teal-600 dark:text-teal-400">+0.72%</span>
+                <span class="text-xs font-mono text-slate-400">&plusmn; 5% req</span>
+              </div>
+              <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-semibold">Passed &bull; Minimal System Bias</span>
+            </div>
+
+            <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-mono text-slate-400 uppercase font-bold">Coefficient R&sup2;</span>
+              <div class="my-2 flex items-baseline gap-2">
+                <span class="text-2xl font-bold font-mono text-teal-600 dark:text-teal-400">0.984</span>
+                <span class="text-xs font-mono text-slate-400">&gt; 0.90 req</span>
+              </div>
+              <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-semibold">Passed &bull; High Explanatory Fit</span>
+            </div>
+
+            <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-mono text-slate-400 uppercase font-bold">MAE (Mean Absolute Error)</span>
+              <div class="my-2 flex items-baseline gap-2">
+                <span class="text-2xl font-bold font-mono text-teal-600 dark:text-teal-400">3.82</span>
+                <span class="text-xs font-mono text-slate-400">kW</span>
+              </div>
+              <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-semibold">Passed &bull; Minimal Deviation</span>
+            </div>
+          </div>
+
+          <!-- Model Tournament Comparison Matrix -->
+          <div class="mb-6">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3 font-mono">Model Tournament: Champion vs. Challengers</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left font-mono text-xs">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 uppercase text-[11px] border-b border-slate-200 dark:border-slate-700">
+                    <th class="py-2.5 px-4 rounded-l-lg">Model Architecture</th>
+                    <th class="py-2.5 px-3">Role</th>
+                    <th class="py-2.5 px-3 text-right">CV(RMSE)</th>
+                    <th class="py-2.5 px-3 text-right">MAE (kW)</th>
+                    <th class="py-2.5 px-3 text-right">Inference Latency</th>
+                    <th class="py-2.5 px-4 text-center rounded-r-lg">Deployment State</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                  <tr class="bg-teal-50/50 dark:bg-teal-950/20 hover:bg-teal-50 dark:hover:bg-teal-950/40 transition-colors">
+                    <td class="py-3 px-4 font-bold text-teal-700 dark:text-teal-300">Stacked Ensemble (TFT + PINN + Ridge)</td>
+                    <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[11px] bg-teal-600 text-white font-bold">Champion</span></td>
+                    <td class="py-3 px-3 text-right font-bold text-teal-600">4.18%</td>
+                    <td class="py-3 px-3 text-right font-bold text-teal-600">3.82</td>
+                    <td class="py-3 px-3 text-right">18 ms</td>
+                    <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-[11px] bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">Live in Production</span></td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <td class="py-3 px-4 text-slate-800 dark:text-slate-200 font-medium">Temporal Fusion Transformer v2.0</td>
+                    <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[11px] bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 font-medium">Challenger A</span></td>
+                    <td class="py-3 px-3 text-right">4.84%</td>
+                    <td class="py-3 px-3 text-right">4.12</td>
+                    <td class="py-3 px-3 text-right">44 ms</td>
+                    <td class="py-3 px-4 text-center">
+                      <button onclick="showToast('Challenger Mode', 'TFT v2.0 running in shadow validation mode.', 'info')" class="px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-teal-600 hover:text-white transition-colors">
+                        Shadow Mode
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <td class="py-3 px-4 text-slate-800 dark:text-slate-200 font-medium">Gradient Boosted Trees (XGBoost Regressor)</td>
+                    <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[11px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">Baseline</span></td>
+                    <td class="py-3 px-3 text-right">7.92%</td>
+                    <td class="py-3 px-3 text-right">6.55</td>
+                    <td class="py-3 px-3 text-right">4 ms</td>
+                    <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-[11px] text-slate-400">Archived</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Feature Importance / SHAP Attribution Horizontal Bars -->
+          <div class="bg-slate-50 dark:bg-slate-800/60 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase font-mono mb-3">Feature Attribution &amp; Physics Constraints (SHAP Analysis)</h4>
+            <div class="space-y-3 font-mono text-xs">
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span>Outdoor Wet-Bulb Temperature (Enthalpy Margin):</span>
+                  <span class="font-bold text-teal-600 dark:text-teal-400">0.342 SHAP (78%)</span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                  <div class="bg-teal-600 h-full rounded-full" style="width: 78%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span>HPC Server Rack Load (GPU Utilization Schedule):</span>
+                  <span class="font-bold text-sky-600 dark:text-sky-400">0.285 SHAP (65%)</span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                  <div class="bg-sky-600 h-full rounded-full" style="width: 65%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span>Global Horizontal Solar Irradiance (GHI, W/m&sup2;):</span>
+                  <span class="font-bold text-emerald-600 dark:text-emerald-400">0.194 SHAP (44%)</span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                  <div class="bg-emerald-600 h-full rounded-full" style="width: 44%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 8: SETTINGS & GATEWAY CONFIGURATION                              -->
+      <!-- ===================================================================== -->
+      <div class="view-panel flex flex-col gap-6 hidden" id="view-settings">
+        <div class="bg-white dark:bg-[#0F172A] p-5 md:p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-scada">
+          
+          <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 gap-4 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <span class="text-xs font-mono uppercase text-sky-600 dark:text-sky-400 font-bold">Fieldbus &amp; Tariff Parameters</span>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">BMS Gateway &amp; Operational Configuration</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">Tridium JACE BACnet/IP bindings, utility tariff rate schedules, and retention</p>
+            </div>
+            
+            <div class="flex items-center gap-2.5">
+              <button onclick="resetSettingsToDefault()" class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+                Reset Defaults
+              </button>
+              <button onclick="saveSystemConfiguration()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95">
+                <span class="material-symbols-outlined text-[18px]">save</span>
+                <span>Save System Parameters</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+            
+            <!-- Panel 1: Field Gateway Network Settings -->
+            <div class="bg-slate-50 dark:bg-slate-800/60 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4">
+              <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase font-mono flex items-center gap-2">
+                <span class="material-symbols-outlined text-teal-600 text-[18px]">router</span>
+                <span>Tridium Niagara JACE Gateway (BACnet/IP)</span>
+              </h4>
+              <div class="space-y-3 font-mono text-xs">
+                <div>
+                  <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">Host IP Address &amp; Port</label>
+                  <input id="cfg-gateway-ip" class="w-full bg-white dark:bg-slate-800 p-2.5 rounded-lg text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:ring-1 focus:ring-teal-500" type="text" value="192.168.40.12:47808">
+                </div>
+                <div>
+                  <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">BACnet Network Number &amp; Device Instance</label>
+                  <input id="cfg-device-instance" class="w-full bg-white dark:bg-slate-800 p-2.5 rounded-lg text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:ring-1 focus:ring-teal-500" type="text" value="Net: 1001 • Device: 400120">
+                </div>
+                <div>
+                  <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">COV (Change of Value) Heartbeat</label>
+                  <select id="cfg-cov-heartbeat" class="w-full bg-white dark:bg-slate-800 p-2.5 rounded-lg text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:ring-1 focus:ring-teal-500">
+                    <option selected>15 Seconds (ISO-NE Fast Sync)</option>
+                    <option>30 Seconds</option>
+                    <option>60 Seconds (Standard BMS)</option>
+                  </select>
+                </div>
+                <div class="pt-2 flex items-center justify-between text-slate-500">
+                  <span class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Socket Alive (0 Packet Drops)
+                  </span>
+                  <button onclick="pingGateway()" class="text-teal-600 dark:text-teal-400 hover:underline font-bold flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]">network_ping</span>
+                    <span>Ping Gateway</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Tariff Structure (Eversource Electric TOU) -->
+            <div class="bg-slate-50 dark:bg-slate-800/60 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4">
+              <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase font-mono flex items-center gap-2">
+                <span class="material-symbols-outlined text-sky-600 text-[18px]">payments</span>
+                <span>Eversource TOU Tariff Matrix &amp; Ratchet Cap</span>
+              </h4>
+              <div class="space-y-3 font-mono text-xs">
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">Off-Peak ($/kWh)</label>
+                    <input id="cfg-offpeak" class="w-full bg-white dark:bg-slate-800 p-2 rounded-lg text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700" type="text" value="0.091">
+                  </div>
+                  <div>
+                    <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">Mid-Peak ($/kWh)</label>
+                    <input id="cfg-midpeak" class="w-full bg-white dark:bg-slate-800 p-2 rounded-lg text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700" type="text" value="0.184">
+                  </div>
+                  <div>
+                    <label class="block text-red-600 dark:text-red-400 uppercase text-[10px] font-bold mb-1">Crit. Peak ($/kWh)</label>
+                    <input id="cfg-critpeak" class="w-full bg-white dark:bg-slate-800 p-2 rounded-lg text-red-600 dark:text-red-400 font-bold border border-red-200 dark:border-red-900/60" type="text" value="0.382">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">Monthly Contractual Demand Floor (Ratchet Limit)</label>
+                  <div class="flex items-center gap-2">
+                    <input id="cfg-ratchet-cap" class="w-full bg-white dark:bg-slate-800 p-2.5 rounded-lg text-slate-900 dark:text-white font-bold border border-slate-200 dark:border-slate-700" type="text" value="450.0">
+                    <span class="font-mono text-slate-400">kW</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">Ratchet Penalty Multiplier</label>
+                  <input id="cfg-ratchet-penalty" class="w-full bg-white dark:bg-slate-800 p-2.5 rounded-lg text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700" type="text" value="$18.50 per excess kW peak over 12 months">
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: InfluxDB Data Pipeline -->
+            <div class="bg-slate-50 dark:bg-slate-800/60 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4">
+              <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase font-mono flex items-center gap-2">
+                <span class="material-symbols-outlined text-emerald-600 text-[18px]">database</span>
+                <span>Telemetry Lake &amp; Model Ingestion</span>
+              </h4>
+              <div class="space-y-3 font-mono text-xs">
+                <div>
+                  <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">InfluxDB Bucket &amp; Organization</label>
+                  <input id="cfg-influx-bucket" class="w-full bg-white dark:bg-slate-800 p-2.5 rounded-lg text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700" type="text" value="bucket: gridsense-telem-raw • org: campus-facilities">
+                </div>
+                <div>
+                  <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">Model Retraining Cadence</label>
+                  <select id="cfg-retrain-cadence" class="w-full bg-white dark:bg-slate-800 p-2.5 rounded-lg text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700">
+                    <option selected>Every 24 Hours (Midnight UTC cron)</option>
+                    <option>Every 12 Hours</option>
+                    <option>Weekly (Conservative Drift)</option>
+                  </select>
+                </div>
+                <div class="pt-2 flex justify-end">
+                  <button onclick="testInfluxConnection()" class="text-teal-600 dark:text-teal-400 hover:underline font-bold flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]">cable</span>
+                    <span>Test InfluxDB Connection</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 4: Supervisory Control Safeguards -->
+            <div class="bg-slate-50 dark:bg-slate-800/60 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4">
+              <h4 class="text-xs font-bold text-slate-900 dark:text-white uppercase font-mono flex items-center gap-2">
+                <span class="material-symbols-outlined text-slate-500 text-[18px]">security</span>
+                <span>Supervisory Control Safeguards</span>
+              </h4>
+              <div class="space-y-3 font-mono text-xs">
+                <div class="flex items-center justify-between p-2.5 bg-white dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                  <span>Automatic BESS Peak Injection</span>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" checked class="sr-only peer" id="toggle-auto-bess">
+                    <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-teal-600"></div>
+                  </label>
+                </div>
+
+                <div class="flex items-center justify-between p-2.5 bg-white dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                  <span>Chiller Temp Ramp Limiter (Max 1°F/15m)</span>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" checked class="sr-only peer" id="toggle-ramp-limiter">
+                    <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-teal-600"></div>
+                  </label>
+                </div>
+
+                <div class="flex items-center justify-between p-2.5 bg-white dark:bg-slate-800 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                  <span>Emergency Curtailment Manual Override</span>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" checked class="sr-only peer" id="toggle-manual-override">
+                    <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-teal-600"></div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 9: OPERATOR SIGN IN                                              -->
+      <!-- ===================================================================== -->
+      <div class="view-panel flex flex-col gap-6 hidden" id="view-sign-in">
+        <div class="bg-white dark:bg-[#0F172A] p-6 sm:p-8 rounded-xl shadow-scada border border-slate-200 dark:border-slate-800 max-w-xl mx-auto w-full">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center border border-teal-200 dark:border-teal-800">
+                <span class="material-symbols-outlined text-[24px]">login</span>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Operator Sign In</h2>
+                <p class="text-xs text-slate-400 font-mono">GridSense AI Supervisory SCADA Access</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 text-[10px] font-mono font-bold">TLS 1.3 Secure</span>
+          </div>
+
+          <form onsubmit="handleSignInSubmit(event)" class="space-y-4 pt-6">
+            <!-- SSO vs SCADA ID Tabs -->
+            <div class="flex gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-mono">
+              <button type="button" onclick="setAuthTab('sso', this)" class="auth-tab-btn flex-1 py-1.5 text-center rounded bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 font-bold shadow-xs">Enterprise SSO</button>
+              <button type="button" onclick="setAuthTab('scada', this)" class="auth-tab-btn flex-1 py-1.5 text-center rounded text-slate-500 hover:text-slate-800 dark:hover:text-white">SCADA Operator ID</button>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-mono text-slate-400 uppercase mb-1 font-bold">Operator Email / Badge ID</label>
+              <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/80 px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 focus-within:ring-1 focus-within:ring-teal-500">
+                <span class="material-symbols-outlined text-slate-400 text-[18px]">badge</span>
+                <input type="text" id="signin-email" class="w-full bg-transparent border-0 text-slate-900 dark:text-white text-xs font-mono focus:ring-0 p-0" placeholder="operator.ellis@campus.energy.edu" value="eric.ellis@engineering.campus.edu" required>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-mono text-slate-400 uppercase mb-1 font-bold">Password / Passkey Token</label>
+              <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/80 px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 focus-within:ring-1 focus-within:ring-teal-500">
+                <span class="material-symbols-outlined text-slate-400 text-[18px]">key</span>
+                <input type="password" id="signin-password" class="w-full bg-transparent border-0 text-slate-900 dark:text-white text-xs font-mono focus:ring-0 p-0" value="supervisory-scada-key" required>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-mono text-slate-400 uppercase mb-1 font-bold">Facility Authority Domain</label>
+              <select class="w-full bg-slate-50 dark:bg-slate-800/80 p-2.5 rounded-lg text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 font-mono text-xs focus:ring-1 focus:ring-teal-500">
+                <option selected>Engineering Block IV - Science Campus (Primary)</option>
+                <option>West Campus Central Plant &amp; Chiller Substation</option>
+                <option>Photonics Cleanroom &amp; GPU Pod Research Domain</option>
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between text-xs font-mono">
+              <label class="flex items-center gap-2 text-slate-600 dark:text-slate-400 cursor-pointer">
+                <input type="checkbox" checked class="rounded border-slate-300 text-teal-600 focus:ring-teal-500">
+                <span>Retain Session (12h Shift)</span>
+              </label>
+              <a href="#security-2fa" onclick="switchView('security-2fa')" class="text-teal-600 dark:text-teal-400 hover:underline">Prompt 2FA Token</a>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98]">
+              <span class="material-symbols-outlined text-[18px]">shield</span>
+              <span>Authenticate &amp; Verify Identity</span>
+            </button>
+
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-mono text-slate-400">
+              <span>Role: Level 4 Energy Dispatch Engineer</span>
+              <button type="button" class="text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1 font-bold" onclick="switchView('overview')">
+                <span>Return to Dashboard</span>
+                <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 10: 2FA SECURITY VERIFICATION                                    -->
+      <!-- ===================================================================== -->
+      <div class="view-panel flex flex-col gap-6 hidden" id="view-security-2fa">
+        <div class="bg-white dark:bg-[#0F172A] p-6 sm:p-8 rounded-xl shadow-scada border border-slate-200 dark:border-slate-800 max-w-xl mx-auto w-full">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200 dark:border-emerald-800">
+                <span class="material-symbols-outlined text-[24px]">verified_user</span>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">2FA Security Verification</h2>
+                <p class="text-xs text-slate-400 font-mono">TOTP &amp; Hardware Security Key Validation</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono font-bold">FIPS 140-3</span>
+          </div>
+
+          <div class="space-y-5 pt-6">
+            <p class="text-xs text-slate-600 dark:text-slate-300">
+              Enter the 6-digit rolling code generated by your enterprise authenticator app or tap your YubiKey FIDO2 token.
+            </p>
+
+            <!-- 6-digit TOTP Inputs with Auto-Focus Navigation -->
+            <div class="flex justify-center gap-2.5 my-3">
+              <input type="text" maxlength="1" value="4" oninput="handleDigitInput(this, 0)" onkeydown="handleDigitKeydown(event, 0)" class="totp-digit w-11 h-14 text-center text-xl font-bold font-mono bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500">
+              <input type="text" maxlength="1" value="8" oninput="handleDigitInput(this, 1)" onkeydown="handleDigitKeydown(event, 1)" class="totp-digit w-11 h-14 text-center text-xl font-bold font-mono bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500">
+              <input type="text" maxlength="1" value="1" oninput="handleDigitInput(this, 2)" onkeydown="handleDigitKeydown(event, 2)" class="totp-digit w-11 h-14 text-center text-xl font-bold font-mono bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500">
+              <input type="text" maxlength="1" value="9" oninput="handleDigitInput(this, 3)" onkeydown="handleDigitKeydown(event, 3)" class="totp-digit w-11 h-14 text-center text-xl font-bold font-mono bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500">
+              <input type="text" maxlength="1" value="2" oninput="handleDigitInput(this, 4)" onkeydown="handleDigitKeydown(event, 4)" class="totp-digit w-11 h-14 text-center text-xl font-bold font-mono bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500">
+              <input type="text" maxlength="1" value="6" oninput="handleDigitInput(this, 5)" onkeydown="handleDigitKeydown(event, 5)" class="totp-digit w-11 h-14 text-center text-xl font-bold font-mono bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500">
+            </div>
+
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs font-mono">
+              <div class="flex items-center gap-2 text-slate-500">
+                <span class="material-symbols-outlined text-[18px] text-teal-600">token</span>
+                <span>TOTP expires in: <strong class="text-slate-900 dark:text-white" id="totp-countdown">24s</strong></span>
+              </div>
+              <button onclick="resendPush()" class="text-teal-600 dark:text-teal-400 hover:underline font-bold">Resend Push</button>
+            </div>
+
+            <button onclick="verifyAndAccess()" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98]">
+              <span class="material-symbols-outlined text-[18px]">lock_open</span>
+              <span>Verify Token &amp; Access System</span>
+            </button>
+
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-mono text-slate-400">
+              <button class="hover:underline flex items-center gap-1" onclick="switchView('sign-in')">
+                <span class="material-symbols-outlined text-[14px]">arrow_back</span>
+                <span>Back to Sign In</span>
+              </button>
+              <span>Hardware: YubiKey 5C NFC</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 1: EXPORT TELEMETRY                                                 -->
+  <!-- ========================================================================= -->
+  <div id="export-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-md w-full p-6 text-slate-900 dark:text-white">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-teal-600 text-[22px]">file_download</span>
+          <h3 class="font-bold text-sm">Export SCADA Telemetry</h3>
+        </div>
+        <button onclick="closeExportModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <div class="space-y-4 my-4 text-xs font-mono">
+        <div>
+          <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">Export Format</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="setExportFormat('csv', this)" class="export-fmt-btn py-1.5 px-2 rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 font-bold text-center">CSV Ledger</button>
+            <button onclick="setExportFormat('json', this)" class="export-fmt-btn py-1.5 px-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-center">JSON</button>
+            <button onclick="setExportFormat('influx', this)" class="export-fmt-btn py-1.5 px-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-center">Influx Line</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">Time Horizon</label>
+          <select id="export-horizon-select" class="w-full bg-slate-50 dark:bg-slate-800 p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
+            <option>Last 24 Hours (96 Intervals @ 15m)</option>
+            <option>Last 7 Days (672 Intervals)</option>
+            <option>Last 30 Days (Full Billing Cycle)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-slate-400 uppercase text-[10px] font-bold mb-1">Included Sub-Meters</label>
+          <div class="space-y-1.5 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
+            <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded text-teal-600"> <span>M-01 Main 480V Switchgear</span></label>
+            <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded text-teal-600"> <span>M-02 Centrifugal Chiller Plant</span></label>
+            <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded text-teal-600"> <span>M-03 Photonics Cleanroom</span></label>
+            <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded text-teal-600"> <span>M-05 Solar PV &amp; M-06 BESS</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="closeExportModal()" class="px-3 py-1.5 rounded-lg text-xs text-slate-500 hover:text-slate-800 font-medium">Cancel</button>
+        <button onclick="executeExportDownload()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+          <span class="material-symbols-outlined text-[16px]">download</span>
+          <span>Download Export File</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: DISPATCH SETPOINTS                                               -->
+  <!-- ========================================================================= -->
+  <div id="dispatch-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-lg w-full p-6 text-slate-900 dark:text-white">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-teal-600 text-[22px]">bolt</span>
+          <h3 class="font-bold text-sm">Supervisory BACnet Setpoint Dispatch</h3>
+        </div>
+        <button onclick="closeDispatchModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <div class="space-y-4 my-4 text-xs font-mono">
+        <p class="text-slate-600 dark:text-slate-300">
+          Confirm automated supervisory setpoints calculated by the MPC engine to safeguard against the 14:45 EST ratchet breach.
+        </p>
+
+        <div class="space-y-2.5">
+          <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-200 dark:border-slate-700 flex justify-between items-center">
+            <div>
+              <div class="font-bold text-slate-800 dark:text-slate-100 font-sans">CH-1 Chilled Water Supply Temp</div>
+              <div class="text-[11px] text-slate-400">44.0°F &rarr; 46.5°F (+2.5°F relief)</div>
+            </div>
+            <span class="text-teal-600 dark:text-teal-400 font-bold">+$14.20/hr</span>
+          </div>
+
+          <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-200 dark:border-slate-700 flex justify-between items-center">
+            <div>
+              <div class="font-bold text-slate-800 dark:text-slate-100 font-sans">LiFePO4 BESS Battery Inverter</div>
+              <div class="text-[11px] text-slate-400">Float 0 kW &rarr; Discharge 35 kW</div>
+            </div>
+            <span class="text-teal-600 dark:text-teal-400 font-bold">+$22.50/hr</span>
+          </div>
+
+          <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-200 dark:border-slate-700 flex justify-between items-center">
+            <div>
+              <div class="font-bold text-slate-800 dark:text-slate-100 font-sans">Cooling Tower Fan VFD Speed</div>
+              <div class="text-[11px] text-slate-400">58.0 Hz &rarr; 48.5 Hz (-9.5 Hz)</div>
+            </div>
+            <span class="text-teal-600 dark:text-teal-400 font-bold">+$8.40/hr</span>
+          </div>
+        </div>
+
+        <div class="p-3 bg-teal-50 dark:bg-teal-950/40 rounded-lg border border-teal-200 dark:border-teal-800/60 flex justify-between items-center">
+          <span class="font-bold text-teal-800 dark:text-teal-200">Total Net Optimization Yield:</span>
+          <span class="font-bold text-sm text-teal-700 dark:text-teal-300">+$45.10 / hr</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="closeDispatchModal()" class="px-3 py-1.5 rounded-lg text-xs text-slate-500 hover:text-slate-800 font-medium">Cancel</button>
+        <button onclick="confirmDispatchSetpoints()" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+          <span class="material-symbols-outlined text-[16px]">send</span>
+          <span>Transmit BACnet/IP Setpoints</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- FLOATING ENTERPRISE SCADA TOAST CONTAINER                                 -->
+  <!-- ========================================================================= -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none"></div>
+
+  <!-- ========================================================================= -->
+  <!-- VANILLA JAVASCRIPT STATE ENGINE & INTERACTIVE CONTROLLERS                 -->
+  <!-- ========================================================================= -->
+  <script>
+    // Global Application State
+    const AppState = {
+      activeView: 'overview',
+      facility: 'Engineering Block IV - Science Campus',
+      feederId: 'SYNTH-CAMPUS-15M',
+      timeRange: '15M',
+      liveStreamActive: true,
+      demandVal: 418.6,
+      demandRatchet: 450.0,
+      consumptionVal: 5142.8,
+      generationVal: 88.4,
+      savingsVal: 342.10,
+      gridFreq: 60.012,
+      exportFormat: 'csv',
+      unreadNotifications: 3,
+      isDark: false
+    };
+
+    // View Metadata Definitions
+    const viewMetadata = {
+      'overview': { title: 'Operational Overview', breadcrumb: 'Overview • ISO-NE Calibrated Telemetry', icon: 'dashboard' },
+      'digital-twin': { title: 'Digital Twin Model Inspector', breadcrumb: 'Engineering Block IV Topology • BACnet/IP', icon: 'dataset' },
+      'energy-data': { title: 'Energy Data & Sub-Meters', breadcrumb: 'Sub-Meter Circuit Ledger • IEEE 519 Compliant', icon: 'bolt' },
+      'demand-forecast': { title: 'Demand Forecast & Peak Mitigation', breadcrumb: '72-Hour Quantile Lookahead • TFT + PINN', icon: 'trending_up' },
+      'anomaly-detection': { title: 'Anomaly Detection Lab', breadcrumb: 'Residual Telemetry Diagnostics • Mahalanobis Envelope', icon: 'warning' },
+      'predictive-optimization': { title: 'Predictive Optimization & MPC', breadcrumb: 'Supervisory Dispatch Engine • Eversource TOU', icon: 'tune' },
+      'model-evaluation': { title: 'Model Evaluation & Benchmarks', breadcrumb: 'ASHRAE 14 Validation Metrics • CV(RMSE) 4.18%', icon: 'analytics' },
+      'settings': { title: 'Gateway & Fieldbus Settings', breadcrumb: 'Fieldbus Network Bindings & Tariff Configuration', icon: 'settings' },
+      'sign-in': { title: 'Operator Authentication', breadcrumb: 'GridSense AI Supervisory SCADA Access', icon: 'lock' },
+      'security-2fa': { title: '2FA Security Verification', breadcrumb: 'FIPS 140-3 Hardware Token Validation', icon: 'verified_user' }
+    };
+
+    // Switch View
+    function switchView(viewKey) {
+      if (!viewMetadata[viewKey]) viewKey = 'overview';
+      AppState.activeView = viewKey;
+
+      // Toggle Panels
+      const panels = document.querySelectorAll('.view-panel');
+      panels.forEach(p => p.classList.add('hidden'));
+
+      const target = document.getElementById('view-' + viewKey);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+
+      // Update Header Text & Icon
+      const meta = viewMetadata[viewKey];
+      const titleElem = document.getElementById('current-view-title');
+      const breadcrumbElem = document.getElementById('current-view-breadcrumb');
+      const iconElem = document.getElementById('current-view-icon');
+
+      if (titleElem) titleElem.textContent = meta.title;
+      if (breadcrumbElem) breadcrumbElem.textContent = meta.breadcrumb;
+      if (iconElem) iconElem.textContent = meta.icon;
+
+      // Update Sidebar Nav Links
+      const navLinks = document.querySelectorAll('#app-sidebar nav .nav-item');
+      navLinks.forEach(link => {
+        const v = link.getAttribute('data-view');
+        if (v === viewKey) {
+          link.className = "nav-item flex items-center gap-3 px-3 py-2 rounded-lg bg-teal-600 text-white font-medium text-xs transition-all duration-150 shadow-xs";
+        } else {
+          link.className = "nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white text-xs transition-colors duration-150";
+        }
+      });
+
+      // Close mobile drawer if open
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('mobile-nav-backdrop');
+      if (sidebar && !sidebar.classList.contains('-translate-x-full') && window.innerWidth < 768) {
+        sidebar.classList.add('-translate-x-full');
+        if (backdrop) backdrop.classList.add('hidden');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleNavClick(e, viewKey) {
+      e.preventDefault();
+      switchView(viewKey);
+    }
+
+    // Mobile Navigation Toggle
+    function toggleMobileNav() {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('mobile-nav-backdrop');
+      if (!sidebar) return;
+
+      if (sidebar.classList.contains('-translate-x-full')) {
+        sidebar.classList.remove('-translate-x-full');
+        if (backdrop) backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        if (backdrop) backdrop.classList.add('hidden');
+      }
+    }
+
+    // Facility Dropdown & Switcher
+    function toggleFacilityDropdown() {
+      const menu = document.getElementById('facility-dropdown-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function switchFacility(name, feeder, demand, ratchet) {
+      AppState.facility = name;
+      AppState.feederId = feeder;
+      AppState.demandVal = demand;
+      AppState.demandRatchet = ratchet;
+
+      document.getElementById('active-facility-label').textContent = name;
+      document.getElementById('sidebar-feeder-name').textContent = 'Feeder: ' + feeder;
+      document.getElementById('kpi-demand-val').textContent = demand.toFixed(1);
+
+      toggleFacilityDropdown();
+      showToast('Facility Switched', `Active monitoring shifted to: ${name}`, 'success');
+      flashTelemetry();
+    }
+
+    // Time Range Selector
+    function setTimeRange(range) {
+      AppState.timeRange = range;
+      document.querySelectorAll('.time-range-btn').forEach(btn => {
+        if (btn.getAttribute('data-range') === range) {
+          btn.className = "time-range-btn px-2.5 py-1 rounded font-medium transition-all bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs";
+        } else {
+          btn.className = "time-range-btn px-2.5 py-1 rounded font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+        }
+      });
+      showToast('Resolution Updated', `Time horizon set to: ${range}`, 'info');
+    }
+
+    // Live Telemetry Simulation Ticker
+    function startTelemetryTicker() {
+      setInterval(() => {
+        if (!AppState.liveStreamActive) return;
+
+        // Realistic subtle fluctuation in kW (±0.8 kW)
+        const jitter = (Math.random() - 0.48) * 1.2;
+        AppState.demandVal = Math.max(300, Math.min(480, AppState.demandVal + jitter));
+        
+        // Freq jitter
+        AppState.gridFreq = 60.0 + (Math.random() - 0.5) * 0.024;
+
+        // Update elements
+        const demandEl = document.getElementById('kpi-demand-val');
+        if (demandEl) demandEl.textContent = AppState.demandVal.toFixed(1);
+
+        const freqSidebar = document.getElementById('sidebar-freq-display');
+        if (freqSidebar) freqSidebar.textContent = AppState.gridFreq.toFixed(3) + ' Hz';
+
+        const freqBadge = document.getElementById('grid-frequency-badge');
+        if (freqBadge) freqBadge.textContent = AppState.gridFreq.toFixed(3);
+
+        const syncLabel = document.getElementById('last-sync-label');
+        if (syncLabel) syncLabel.textContent = 'Synced 4s ago';
+
+      }, 4000);
+    }
+
+    function toggleTelemetryStreamMode() {
+      AppState.liveStreamActive = !AppState.liveStreamActive;
+      const text = document.getElementById('stream-mode-text');
+      const dot = document.getElementById('stream-pulse-dot');
+
+      if (AppState.liveStreamActive) {
+        if (text) text.textContent = 'Live 15-Min Telemetry';
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-teal-600 dark:bg-teal-400 beacon-pulse';
+        showToast('Stream Resumed', 'Live 15-min BACnet sub-telemetry active.', 'info');
+      } else {
+        if (text) text.textContent = 'Stream Paused';
+        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+        showToast('Stream Paused', 'Telemetry ticker paused for forensic inspection.', 'warning');
+      }
+    }
+
+    function triggerManualRefresh() {
+      const icon = document.getElementById('refresh-icon');
+      if (icon) {
+        icon.classList.add('spinning');
+        setTimeout(() => icon.classList.remove('spinning'), 600);
+      }
+
+      flashTelemetry();
+      document.getElementById('last-sync-label').textContent = 'Synced just now';
+      showToast('Telemetry Synchronized', 'Polled all sub-meters (M-01 thru M-06) across Niagara JACE.', 'success');
+    }
+
+    function flashTelemetry() {
+      const kpis = [
+        document.getElementById('kpi-demand-val'),
+        document.getElementById('kpi-consumption-val'),
+        document.getElementById('kpi-generation-val'),
+        document.getElementById('kpi-savings-val')
+      ];
+      kpis.forEach(el => {
+        if (el) {
+          el.classList.add('telemetry-flash');
+          setTimeout(() => el.classList.remove('telemetry-flash'), 900);
+        }
+      });
+    }
+
+    // Dark / Light Theme Toggle
+    function toggleTheme() {
+      AppState.isDark = !AppState.isDark;
+      const html = document.documentElement;
+      const themeIcon = document.getElementById('theme-toggle-icon');
+      const mobileIcon = document.getElementById('mobile-theme-icon');
+
+      if (AppState.isDark) {
+        html.classList.add('dark');
+        if (themeIcon) themeIcon.textContent = 'light_mode';
+        if (mobileIcon) mobileIcon.textContent = 'light_mode';
+        showToast('Theme Changed', 'Technical Dark SCADA theme enabled.', 'info');
+      } else {
+        html.classList.remove('dark');
+        if (themeIcon) themeIcon.textContent = 'dark_mode';
+        if (mobileIcon) mobileIcon.textContent = 'dark_mode';
+        showToast('Theme Changed', 'Standard Control Room light theme enabled.', 'info');
+      }
+    }
+
+    // Notifications Menu Toggle
+    function toggleNotifications() {
+      const menu = document.getElementById('notifications-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function clearNotifications() {
+      AppState.unreadNotifications = 0;
+      const counter = document.getElementById('notification-counter');
+      if (counter) counter.style.display = 'none';
+
+      document.querySelectorAll('.notification-badge').forEach(b => b.style.display = 'none');
+      showToast('Notifications Cleared', 'All 3 operational alerts marked as acknowledged.', 'info');
+    }
+
+    // User Profile Dropdown Toggle
+    function toggleProfileMenu() {
+      const menu = document.getElementById('profile-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    // Dismiss Alert Banner
+    function dismissBanner(bannerId) {
+      const banner = document.getElementById(bannerId);
+      if (banner) {
+        banner.style.opacity = '0';
+        banner.style.transform = 'translateY(-10px)';
+        setTimeout(() => banner.style.display = 'none', 250);
+      }
+    }
+
+    // Digital Twin Controllers
+    function inspectFloor(floorNum) {
+      // Highlight Floor Card
+      document.querySelectorAll('.floor-card').forEach(card => {
+        card.classList.remove('ring-2', 'ring-teal-500', 'bg-teal-50/50', 'dark:bg-teal-950/20');
+      });
+      const selectedCard = document.getElementById('floor-card-' + floorNum);
+      if (selectedCard) {
+        selectedCard.classList.add('ring-2', 'ring-teal-500');
+      }
+
+      const title = document.getElementById('selected-floor-title');
+      const desc = document.getElementById('selected-floor-desc');
+      const badge = document.getElementById('selected-floor-badge');
+      const icon = document.getElementById('twin-panel-icon');
+
+      if (floorNum === 4) {
+        title.textContent = "Selected: Level 4 Class-100 Cleanroom (AHU-4 Actuator Fault)";
+        badge.textContent = "Actuator Locked";
+        badge.className = "px-2 py-0.5 bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 text-[10px] font-mono rounded font-bold";
+        desc.textContent = "Hydronic modulating bypass valve locked at 82% over continuous 90m. Static pressure +48.2 Pa exceeds standard ±25 Pa limits. Excess fan draw: 24.6 kW.";
+        if (icon) icon.textContent = "warning";
+      } else if (floorNum === 3) {
+        title.textContent = "Selected: Level 3 HPC & GPU Pod (146.2 kW • Delta-T: 18.6°F)";
+        badge.textContent = "Nominal Load";
+        badge.className = "px-2 py-0.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono rounded font-bold";
+        desc.textContent = "In-row liquid cooling loops running at nominal 44.5°F supply. Inverter DX compressors staged at 62% capacity with balanced heat-recovery loop.";
+        if (icon) icon.textContent = "memory";
+      } else if (floorNum === 2) {
+        title.textContent = "Selected: Level 2 Lecture Theatres (Occupancy 45% • Static 1.4 in. w.g.)";
+        badge.textContent = "Optimized";
+        badge.className = "px-2 py-0.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono rounded font-bold";
+        desc.textContent = "Demand-controlled ventilation operating via CO2 sensors (612 ppm). VAV damper modulated to 650 CFM, saving 8.2 kW vs static schedule.";
+        if (icon) icon.textContent = "school";
+      } else if (floorNum === 1) {
+        title.textContent = "Selected: Level 1 Central Plant & M-01 (Lead Chiller 5.42 COP)";
+        badge.textContent = "Active Dispatch";
+        badge.className = "px-2 py-0.5 bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 text-[10px] font-mono rounded font-bold";
+        desc.textContent = "York 350-Ton centrifugal lead chiller staged at optimal 78% compressor lift. 120 kWh BESS pack in standby ready to dispatch peak shave.";
+        if (icon) icon.textContent = "ac_unit";
+      }
+    }
+
+    function setTwinFilter(filterType, btn) {
+      document.querySelectorAll('.twin-filter-btn').forEach(b => {
+        b.className = "twin-filter-btn px-3 py-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+      });
+      btn.className = "twin-filter-btn px-3 py-1 bg-white dark:bg-slate-700 rounded shadow-xs text-teal-700 dark:text-teal-300 font-bold";
+      showToast('Zoning Filter', `Digital twin overlay set to: ${filterType.toUpperCase()}`, 'info');
+    }
+
+    function handleTwinPurge() {
+      showToast('Airflow Purge', 'Dispatched 10-minute ventilation flush command to BACnet Zone.', 'info');
+    }
+
+    function handleTwinDynamicSetpoint() {
+      showToast('Dynamic Setpoint', 'Committed adjusted supply air setpoint to fieldbus.', 'success');
+    }
+
+    // Energy Data & Sub-meter Filtering
+    function filterSubmeters() {
+      const q = document.getElementById('submeter-search-input').value.toLowerCase();
+      const rows = document.querySelectorAll('#submeters-table-body .submeter-row');
+      rows.forEach(r => {
+        const text = r.textContent.toLowerCase();
+        if (text.includes(q)) {
+          r.style.display = '';
+        } else {
+          r.style.display = 'none';
+        }
+      });
+    }
+
+    function setCircuitFilter(cat, btn) {
+      document.querySelectorAll('.circuit-filter-btn').forEach(b => {
+        b.className = "circuit-filter-btn px-2.5 py-1 text-slate-600 dark:text-slate-400";
+      });
+      btn.className = "circuit-filter-btn px-2.5 py-1 rounded bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 font-bold";
+
+      const rows = document.querySelectorAll('#submeters-table-body .submeter-row');
+      rows.forEach(r => {
+        const rowCat = r.getAttribute('data-category');
+        if (cat === 'all' || rowCat === cat) {
+          r.style.display = '';
+        } else {
+          r.style.display = 'none';
+        }
+      });
+    }
+
+    function inspectCircuit(meterId, name, kw, kvar, volts, pf, thd) {
+      const drawer = document.getElementById('circuit-inspection-drawer');
+      if (drawer) {
+        document.getElementById('insp-meter-id').textContent = meterId;
+        document.getElementById('insp-meter-name').textContent = name;
+        drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      showToast('Circuit Inspected', `Loaded 3-phase telemetry for ${meterId}: ${name}`, 'info');
+    }
+
+    function downloadMeterLedgerCSV() {
+      const csvContent = "Meter_ID,Subsystem_Description,Active_Power_kW,Reactive_Power_kVAR,Voltage_LL_V,THD_Current_Pct,Power_Factor,Phase_Status\n" +
+        "M-01,Main 480V Facility Switchgear,418.6,42.1,481.2,2.4%,0.96,Balanced (1.2% Delta)\n" +
+        "M-02,York Centrifugal Chiller Plant,198.2,31.8,480.8,3.1%,0.95,Balanced\n" +
+        "M-03,Photonics Cleanroom AHU & Exh.,114.5,28.4,479.4,5.8%,0.89,Unbalanced (4.8% Delta)\n" +
+        "M-04,NVIDIA GPU Cluster PDU Bus,72.3,6.1,482.0,1.8%,0.99,Balanced\n" +
+        "M-05,Rooftop Solar PV Inverter 100kW,-68.4,2.2,481.5,1.2%,1.00,Exporting PV\n" +
+        "M-06,LiFePO4 BESS Bidirectional Inverter,-20.0,0.8,481.0,1.5%,0.99,Ready Discharge\n";
+
+      triggerFileDownload('gridsense_submeter_ledger.csv', csvContent, 'text/csv');
+      showToast('Export Complete', 'Downloaded gridsense_submeter_ledger.csv', 'success');
+    }
+
+    // Demand Forecast & Peak Shaving Simulator
+    function setForecastModel(modelName, btn) {
+      document.querySelectorAll('.forecast-model-btn').forEach(b => {
+        b.className = "forecast-model-btn px-2.5 py-1 text-slate-600 dark:text-slate-400";
+      });
+      btn.className = "forecast-model-btn px-2.5 py-1 bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 rounded font-bold";
+      showToast('Model Loaded', `Inference engine switched to: ${modelName}`, 'info');
+    }
+
+    function rerunForecastIngestion() {
+      const icon = document.getElementById('forecast-refresh-icon');
+      if (icon) {
+        icon.classList.add('spinning');
+        setTimeout(() => icon.classList.remove('spinning'), 600);
+      }
+      showToast('Inference Re-Run', 'Ingested latest 15m telemetry & weather pyranometer forecasts.', 'success');
+    }
+
+    function toggleForecastLayer(layerId) {
+      if (layerId === 'p90') {
+        const env = document.getElementById('svg-p90-envelope');
+        const chk = document.getElementById('toggle-p90');
+        if (env) env.style.display = chk.checked ? '' : 'none';
+      } else if (layerId === 'p50') {
+        const line = document.getElementById('svg-p50-line');
+        const chk = document.getElementById('toggle-p50');
+        if (line) line.style.display = chk.checked ? '' : 'none';
+      } else if (layerId === 'mitigated') {
+        const line = document.getElementById('svg-mitigated-line');
+        const chk = document.getElementById('toggle-mitigated');
+        if (line) line.style.display = chk.checked ? '' : 'none';
+      }
+    }
+
+    function updatePeakShaveSimulator() {
+      const bessKw = parseFloat(document.getElementById('bess-slider').value);
+      const precoolDeg = parseFloat(document.getElementById('precool-slider').value);
+
+      document.getElementById('bess-slider-val').textContent = bessKw + ' kW';
+      document.getElementById('precool-slider-val').textContent = '+' + precoolDeg.toFixed(1) + '°F Offset';
+
+      // Precooling shaves ~3.6 kW per °F
+      const precoolKw = precoolDeg * 3.6;
+      const totalReduction = bessKw + precoolKw;
+      const rawPeak = 462.4;
+      const netPeak = rawPeak - totalReduction;
+
+      document.getElementById('sim-net-peak').textContent = netPeak.toFixed(1) + ' kW';
+
+      const headroom = 450.0 - netPeak;
+      const headroomEl = document.getElementById('sim-headroom');
+      const savingsEl = document.getElementById('sim-savings-display');
+
+      if (headroom >= 0) {
+        headroomEl.textContent = `+${headroom.toFixed(1)} kW (Protected)`;
+        headroomEl.className = 'font-bold text-emerald-600 dark:text-emerald-400';
+        savingsEl.textContent = 'Avoided Ratchet Cost: $2,840.00/mo';
+        savingsEl.className = 'text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold';
+      } else {
+        headroomEl.textContent = `${headroom.toFixed(1)} kW (BREACH RISK)`;
+        headroomEl.className = 'font-bold text-red-600 dark:text-red-400';
+        savingsEl.textContent = 'Exposure: $2,840.00 Demand Penalty';
+        savingsEl.className = 'text-xs font-mono text-red-600 dark:text-red-400 font-bold';
+      }
+    }
+
+    function commitSimulatedSetpoint() {
+      showToast('Setpoints Locked', 'Dispatched BESS discharge schedule & Chilled Water reset setpoints.', 'success');
+    }
+
+    // Anomaly Detection Controllers
+    function updateAnomalySensitivity(val) {
+      document.getElementById('sigma-val-label').innerHTML = `&plusmn;${parseFloat(val).toFixed(1)}&sigma;`;
+      showToast('Sensitivity Set', `Threshold set to ±${val}σ. Tracking 1 critical anomaly.`, 'info');
+    }
+
+    function filterAnomalies(type, btn) {
+      document.querySelectorAll('.anomaly-filter-btn').forEach(b => {
+        b.className = "anomaly-filter-btn px-2.5 py-1 text-slate-600 dark:text-slate-400";
+      });
+      btn.className = "anomaly-filter-btn px-2.5 py-1 rounded bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 font-bold";
+
+      const cards = document.querySelectorAll('#anomaly-cards-grid .anomaly-item');
+      cards.forEach(c => {
+        const t = c.getAttribute('data-type');
+        if (type === 'all' || t === type) {
+          c.style.display = '';
+        } else {
+          c.style.display = 'none';
+        }
+      });
+    }
+
+    function forceActuatorCycle(btn) {
+      btn.disabled = true;
+      btn.innerHTML = `<span class="material-symbols-outlined text-[16px] spinning">sync</span><span>Calibrating...</span>`;
+      
+      setTimeout(() => {
+        btn.innerHTML = `<span class="material-symbols-outlined text-[16px]">check_circle</span><span>Actuator Cleared</span>`;
+        btn.className = "w-full py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold font-mono flex items-center justify-center gap-1.5";
+        showToast('Actuator Recalibrated', 'AHU-4 VAV damper cycled 0%-100%. Flow restored to 45 Pa nominal.', 'success');
+      }, 1800);
+    }
+
+    // MPC Optimization Engine
+    function resolveMPCHorizon() {
+      const spinner = document.getElementById('mpc-solve-spinner');
+      if (spinner) spinner.classList.add('spinning');
+
+      setTimeout(() => {
+        if (spinner) spinner.classList.remove('spinning');
+        document.getElementById('mpc-projected-savings').textContent = '$1,915.20 / week';
+        showToast('MPC Horizon Solved', 'Optimal 24-hr setpoint trajectory computed in 42ms.', 'success');
+      }, 700);
+    }
+
+    function dispatchSingle(btn, pointName) {
+      btn.textContent = "Dispatched";
+      btn.disabled = true;
+      btn.className = "px-2.5 py-1 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 rounded text-xs font-bold cursor-default";
+      showToast('Setpoint Dispatched', `Transmitted setpoint for: ${pointName}`, 'success');
+    }
+
+    function commitAllSetpoints() {
+      const buttons = document.querySelectorAll('#setpoints-table-body button');
+      buttons.forEach(b => {
+        if (!b.disabled) {
+          b.textContent = "Dispatched";
+          b.disabled = true;
+          b.className = "px-2.5 py-1 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 rounded text-xs font-bold cursor-default";
+        }
+      });
+      showToast('All Setpoints Committed', 'Transmitted 4 supervisory setpoints to Tridium Niagara BACnet/IP.', 'success');
+    }
+
+    // Settings Controllers
+    function saveSystemConfiguration() {
+      const gatewayIp = document.getElementById('cfg-gateway-ip').value;
+      const ratchetCap = document.getElementById('cfg-ratchet-cap').value;
+      
+      localStorage.setItem('gridsense_gateway_ip', gatewayIp);
+      localStorage.setItem('gridsense_ratchet_cap', ratchetCap);
+
+      showToast('Settings Saved', 'System configuration & BACnet gateway bindings saved.', 'success');
+    }
+
+    function resetSettingsToDefault() {
+      document.getElementById('cfg-gateway-ip').value = '192.168.40.12:47808';
+      document.getElementById('cfg-device-instance').value = 'Net: 1001 • Device: 400120';
+      document.getElementById('cfg-offpeak').value = '0.091';
+      document.getElementById('cfg-midpeak').value = '0.184';
+      document.getElementById('cfg-critpeak').value = '0.382';
+      document.getElementById('cfg-ratchet-cap').value = '450.0';
+
+      showToast('Defaults Restored', 'Restored IEEE 519 & Eversource TOU baseline parameters.', 'info');
+    }
+
+    function pingGateway() {
+      showToast('Gateway Ping', 'Ping packet to 192.168.40.12: round-trip 4.2ms (0% packet loss).', 'success');
+    }
+
+    function testInfluxConnection() {
+      showToast('InfluxDB Test', 'Successfully queried bucket "gridsense-telem-raw". Token verified.', 'success');
+    }
+
+    // Sign In & 2FA Controllers
+    function setAuthTab(tab, btn) {
+      document.querySelectorAll('.auth-tab-btn').forEach(b => {
+        b.className = "auth-tab-btn flex-1 py-1.5 text-center rounded text-slate-500 hover:text-slate-800 dark:hover:text-white";
+      });
+      btn.className = "auth-tab-btn flex-1 py-1.5 text-center rounded bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 font-bold shadow-xs";
+    }
+
+    function handleSignInSubmit(e) {
+      e.preventDefault();
+      showToast('Authenticating', 'Verifying operator credentials...', 'info');
+      setTimeout(() => {
+        switchView('security-2fa');
+        showToast('2FA Required', 'Enter your 6-digit rolling authenticator code.', 'warning');
+      }, 400);
+    }
+
+    function handleDigitInput(input, index) {
+      if (input.value.length === 1) {
+        const next = document.querySelectorAll('.totp-digit')[index + 1];
+        if (next) next.focus();
+      }
+    }
+
+    function handleDigitKeydown(e, index) {
+      if (e.key === 'Backspace' && !e.target.value) {
+        const prev = document.querySelectorAll('.totp-digit')[index - 1];
+        if (prev) prev.focus();
+      }
+    }
+
+    function resendPush() {
+      showToast('Push Dispatched', 'Authentication push sent to registered hardware token.', 'info');
+    }
+
+    function verifyAndAccess() {
+      showToast('Access Granted', 'Welcome back, Operator Eric Ellis (Level 4 Engineer).', 'success');
+      setTimeout(() => switchView('overview'), 400);
+    }
+
+    // Export Modal Controls
+    function openExportModal() {
+      document.getElementById('export-modal').classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('export-modal').classList.add('hidden');
+    }
+
+    function setExportFormat(fmt, btn) {
+      AppState.exportFormat = fmt;
+      document.querySelectorAll('.export-fmt-btn').forEach(b => {
+        b.className = "export-fmt-btn py-1.5 px-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-center";
+      });
+      btn.className = "export-fmt-btn py-1.5 px-2 rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 font-bold text-center";
+    }
+
+    function executeExportDownload() {
+      const fmt = AppState.exportFormat;
+      const horizon = document.getElementById('export-horizon-select').value;
+      
+      let filename = `gridsense_telemetry_${fmt}.csv`;
+      let content = "";
+      let mime = "text/csv";
+
+      if (fmt === 'json') {
+        filename = "gridsense_telemetry.json";
+        mime = "application/json";
+        content = JSON.stringify({
+          facility: AppState.facility,
+          feeder: AppState.feederId,
+          timestamp: new Date().toISOString(),
+          demand_kW: AppState.demandVal,
+          frequency_Hz: AppState.gridFreq,
+          submeters: [
+            { id: "M-01", name: "Main Switchgear", kW: 418.6, PF: 0.96 },
+            { id: "M-02", name: "Chiller Plant", kW: 198.2, PF: 0.95 },
+            { id: "M-03", name: "Cleanroom AHU", kW: 114.5, PF: 0.89 },
+            { id: "M-04", name: "GPU Cluster", kW: 72.3, PF: 0.99 },
+            { id: "M-05", name: "Solar PV", kW: -68.4, PF: 1.00 },
+            { id: "M-06", name: "BESS Inverter", kW: -20.0, PF: 0.99 }
+          ]
+        }, null, 2);
+      } else {
+        content = "Timestamp_ISO8601,Facility,Active_kW,Reactive_kVAR,Voltage_V,Frequency_Hz,Power_Factor\n" +
+          new Date(Date.now() - 3600000).toISOString() + `,"${AppState.facility}",412.4,41.2,481.0,60.011,0.96\n` +
+          new Date(Date.now() - 1800000).toISOString() + `,"${AppState.facility}",415.8,41.9,481.1,60.010,0.96\n` +
+          new Date().toISOString() + `,"${AppState.facility}",${AppState.demandVal.toFixed(1)},42.1,481.2,${AppState.gridFreq.toFixed(3)},0.96\n`;
+      }
+
+      triggerFileDownload(filename, content, mime);
+      closeExportModal();
+      showToast('Export Generated', `Saved telemetry dataset: ${filename}`, 'success');
+    }
+
+    // Dispatch Modal Controls
+    function openDispatchModal() {
+      document.getElementById('dispatch-modal').classList.remove('hidden');
+    }
+
+    function closeDispatchModal() {
+      document.getElementById('dispatch-modal').classList.add('hidden');
+    }
+
+    function confirmDispatchSetpoints() {
+      commitAllSetpoints();
+      closeDispatchModal();
+    }
+
+    // Generic File Downloader
+    function triggerFileDownload(filename, text, mime) {
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Enterprise SCADA Toast System
+    function showToast(title, message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className = 'toast-animate-in pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl shadow-xl border text-xs max-w-sm backdrop-blur-md transition-all';
+
+      let icon = 'info';
+      if (type === 'success') {
+        toast.className += ' bg-emerald-50/95 dark:bg-[#062419]/95 text-emerald-950 dark:text-emerald-100 border-emerald-200 dark:border-emerald-800';
+        icon = 'check_circle';
+      } else if (type === 'warning') {
+        toast.className += ' bg-amber-50/95 dark:bg-[#2B1B05]/95 text-amber-950 dark:text-amber-100 border-amber-200 dark:border-amber-800';
+        icon = 'warning';
+      } else if (type === 'error') {
+        toast.className += ' bg-red-50/95 dark:bg-[#2B0E0E]/95 text-red-950 dark:text-red-100 border-red-200 dark:border-red-800';
+        icon = 'error';
+      } else {
+        toast.className += ' bg-slate-900/95 text-white border-slate-700';
+        icon = 'info';
+      }
+
+      toast.innerHTML = `
+        <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5">${icon}</span>
+        <div class="flex-1">
+          <div class="font-bold">${title}</div>
+          <div class="mt-0.5 opacity-90">${message}</div>
+        </div>
+        <button onclick="this.parentElement.remove()" class="p-1 opacity-70 hover:opacity-100">
+          <span class="material-symbols-outlined text-[14px]">close</span>
+        </button>
+      `;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.remove('toast-animate-in');
+        toast.classList.add('toast-animate-out');
+        setTimeout(() => toast.remove(), 250);
+      }, 4200);
+    }
+
+    // Close Dropdowns on Click Outside
+    document.addEventListener('click', (e) => {
+      const facilityBtn = document.getElementById('facility-selector-btn');
+      const facilityMenu = document.getElementById('facility-dropdown-menu');
+      if (facilityMenu && !facilityMenu.contains(e.target) && !facilityBtn.contains(e.target)) {
+        facilityMenu.classList.add('hidden');
+      }
+
+      const notifBtn = document.querySelector('[title="Notifications"]');
+      const notifMenu = document.getElementById('notifications-menu');
+      if (notifMenu && !notifMenu.contains(e.target) && (!notifBtn || !notifBtn.contains(e.target))) {
+        notifMenu.classList.add('hidden');
+      }
+
+      const profMenu = document.getElementById('profile-menu');
+      if (profMenu && !profMenu.contains(e.target) && !e.target.closest('[onclick="toggleProfileMenu()"]')) {
+        profMenu.classList.add('hidden');
+      }
+    });
+
+    // Initialize Application on Page Load
+    document.addEventListener('DOMContentLoaded', () => {
+      startTelemetryTicker();
+      
+      // Load saved settings if any
+      const savedIp = localStorage.getItem('gridsense_gateway_ip');
+      if (savedIp) {
+        const ipInput = document.getElementById('cfg-gateway-ip');
+        if (ipInput) ipInput.value = savedIp;
+      }
+    });
+  </script>
+</body>
+</html>
